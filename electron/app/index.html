@@ -1,0 +1,1451 @@
+<!doctype html>
+<html lang="vi" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>Plist Editor</title>
+<script>try{var t=localStorage.getItem('pe-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){}</script>
+<style>
+:root{--bg1:#0a0d18;--bg2:#121735;--txt:#f2f4fb;--txt2:rgba(234,239,255,.66);--txt3:rgba(234,239,255,.42);
+--glass:rgba(255,255,255,.06);--glass-hi:rgba(255,255,255,.12);--edge:rgba(255,255,255,.26);--edge-lo:rgba(255,255,255,.05);
+--field:rgba(6,10,24,.4);--field-line:rgba(255,255,255,.14);--acc:#4e9bff;--acc2:#8d7bff;--ok:#43d6a6;--err:#ff7a86;--warn:#ffc168;
+--code:#0c1020;--row-hover:rgba(255,255,255,.05)}
+:root[data-theme=light]{--bg1:#eef2ff;--bg2:#f7f1ff;--txt:#0e1428;--txt2:rgba(14,20,40,.68);--txt3:rgba(14,20,40,.48);
+--glass:rgba(255,255,255,.55);--glass-hi:rgba(255,255,255,.8);--edge:rgba(255,255,255,.9);--edge-lo:rgba(255,255,255,.4);
+--field:rgba(255,255,255,.65);--field-line:rgba(30,50,110,.16);--acc:#1a66ea;--acc2:#6b53ef;--ok:#0b8f68;--err:#d1303d;--warn:#b36a00;
+--code:#f3f5fb;--row-hover:rgba(20,40,110,.05)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{color-scheme:dark}html[data-theme=light]{color-scheme:light}
+body{margin:0;min-height:100vh;min-height:100dvh;color:var(--txt);background:linear-gradient(160deg,var(--bg1),var(--bg2)) fixed;
+font:15px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(160deg,var(--bg1),var(--bg2))}
+main{max-width:900px;margin:0 auto;padding:max(22px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(60px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.orb{flex:none;width:50px;height:50px;border-radius:16px;display:grid;place-items:center}
+.orb svg{width:26px;height:26px;color:var(--txt)}
+h1{margin:0;font-size:clamp(20px,4.4vw,27px);font-weight:750;letter-spacing:-.02em;
+background:linear-gradient(100deg,var(--txt) 30%,var(--acc) 72%,var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{margin:3px 0 0;color:var(--txt2);font-size:13.5px}
+.glass{position:relative;isolation:isolate;border-radius:24px;background:linear-gradient(140deg,var(--glass-hi),var(--glass) 45%,rgba(255,255,255,.02));
+-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
+box-shadow:0 16px 40px rgba(0,0,0,.4),inset 0 1.5px 0 var(--edge),inset 0 -1px 0 var(--edge-lo)}
+.card{padding:18px;margin-bottom:16px}
+@media (max-width:560px){.card{padding:13px;border-radius:20px}}
+h2{margin:0 0 12px;font-size:12.5px;font-weight:650;letter-spacing:.07em;text-transform:uppercase;color:var(--txt2);display:flex;align-items:center;gap:8px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.drop{border:1.5px dashed var(--field-line);border-radius:18px;padding:22px 14px;text-align:center;color:var(--txt2);cursor:pointer;transition:border-color .2s,background .2s}
+.drop.over{border-color:var(--acc);background:rgba(78,155,255,.08)}
+.drop small{display:block;margin-top:4px;color:var(--txt3)}
+input[type=text],input[type=number],select,textarea{width:100%;padding:0 12px;height:40px;border-radius:12px;border:1px solid var(--field-line);
+background:var(--field);color:var(--txt);font:inherit;box-shadow:inset 0 1.5px 3px rgba(0,0,0,.18)}
+textarea{height:auto;padding:10px 12px;font:12.5px ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}
+select{appearance:none;-webkit-appearance:none;padding-right:34px;cursor:pointer;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%239aa6c4' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+background-repeat:no-repeat;background-position:right 12px center}
+select option{background:var(--code);color:var(--txt)}
+button{appearance:none;border:1px solid var(--field-line);background:var(--field);color:var(--txt);font:inherit;font-weight:600;font-size:13.5px;
+padding:0 16px;height:38px;border-radius:12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:transform .15s,background .2s,border-color .2s}
+button:hover{border-color:var(--acc)}button:active{transform:scale(.96)}
+button:disabled{opacity:.45;pointer-events:none}
+button.p{background:linear-gradient(135deg,var(--acc),var(--acc2));border-color:transparent;color:#fff}
+button.danger{color:var(--err);border-color:color-mix(in srgb,var(--err) 50%,var(--field-line))}
+button.sm{height:30px;padding:0 10px;font-size:12px;border-radius:9px}
+button.icon{width:30px;height:30px;padding:0;border-radius:9px;flex:none;justify-content:center}
+.hint{font-size:12px;color:var(--txt3);margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:99px;font-size:12px;background:var(--field);border:1px solid var(--field-line);color:var(--txt2)}
+.chip.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 50%,var(--field-line))}
+.chip.err{color:var(--err);border-color:color-mix(in srgb,var(--err) 50%,var(--field-line))}
+.chip.warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 50%,var(--field-line))}
+.chip.acc{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 50%,var(--field-line))}
+#status{min-height:18px;margin-top:8px;font-size:13px;white-space:pre-wrap}
+#status.err{color:var(--err)}#status.ok{color:var(--ok)}#status.warn{color:var(--warn)}
+.seg{display:inline-flex;background:var(--field);border:1px solid var(--field-line);border-radius:12px;padding:3px;gap:3px}
+.seg button{height:32px;padding:0 13px;border:none;background:transparent;border-radius:9px;color:var(--txt2)}
+.seg button.on{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff}
+/* ---- cây plist ---- */
+#tree{border-radius:16px;overflow:hidden;border:1px solid var(--field-line)}
+.node{border-bottom:1px solid var(--field-line)}
+.node:last-child{border-bottom:none}
+.nrow{display:flex;align-items:center;gap:8px;padding:9px 10px;background:var(--code);flex-wrap:wrap}
+.nrow:hover{background:var(--row-hover)}
+.nrow.drag{opacity:.4}
+.nrow.over{box-shadow:inset 0 2px 0 var(--acc)}
+.handle{cursor:grab;color:var(--txt3);flex:none;touch-action:none;padding:4px}
+.handle:active{cursor:grabbing}
+.toggle{flex:none;width:22px;height:22px;display:grid;place-items:center;color:var(--txt2);cursor:pointer;border-radius:6px;transition:transform .2s}
+.toggle svg{width:13px;height:13px}
+.toggle.open{transform:rotate(90deg)}
+.toggle.leaf{visibility:hidden}
+.kkey{flex:1 1 90px;min-width:70px;max-width:220px}
+.kkey input{height:32px;font-size:13px;font-weight:600}
+.kidx{flex:none;width:44px;color:var(--txt3);font-size:12px;text-align:right;padding-right:4px;font-variant-numeric:tabular-nums}
+.ktype{flex:none;width:90px}
+.ktype select{height:32px;font-size:12px;padding:0 24px 0 8px;background-position:right 8px center}
+.kval{flex:1 1 140px;min-width:0}
+.kval input,.kval textarea{height:32px;font-size:13px}
+.kval .ro{color:var(--txt3);font-size:12.5px;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kactions{flex:none;display:flex;gap:4px;margin-left:auto}
+.kids{padding-left:20px;border-top:1px dashed var(--field-line)}
+.addrow{display:flex;gap:8px;padding:8px 10px 10px;background:var(--code)}
+.ghost{color:var(--txt3);font-size:12.5px;padding:10px 14px;background:var(--code)}
+mark{background:color-mix(in srgb,var(--warn) 55%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+@media (max-width:560px){
+  .kkey{max-width:140px}
+  .ktype{width:78px}
+  .kval{flex-basis:100%;order:5;margin-left:28px;width:calc(100% - 28px)}
+  .kactions{order:6;margin-left:auto}
+}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:var(--field-line);border-radius:99px}
+.rise{opacity:0;animation:rise .6s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+</style>
+</head>
+<body>
+<main>
+<header class="rise">
+  <div class="orb glass" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></div>
+  <div style="flex:1;min-width:0">
+    <h1>Plist Editor</h1>
+    <p class="sub">Xem, sửa, tạo file .plist — XML và nhị phân (bplist) — ngay trên trình duyệt</p>
+  </div>
+  <button class="icon" id="theme" aria-label="Đổi giao diện" type="button">
+    <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+  </button>
+</header>
+
+<section class="glass card rise" id="resumeBar" style="display:none">
+  <div class="row" style="align-items:center;gap:10px;flex-wrap:wrap">
+    <div style="flex:1;min-width:200px">
+      <b>Có phiên làm việc chưa xuất</b>
+      <div id="resumeText" class="hint" style="margin:2px 0 0"></div>
+    </div>
+    <button id="bResume" class="sm p">↩ Tiếp tục chỉnh sửa</button>
+    <button id="bResumeDismiss" class="sm">Bỏ qua</button>
+  </div>
+</section>
+
+<section class="glass card rise">
+<h2>① Mở file</h2>
+<div class="drop" id="drop" tabindex="0" role="button">
+  <div>Kéo thả file .plist / .mobileconfig / .xml vào đây, hoặc bấm để chọn</div>
+  <small>Tự nhận dạng XML hoặc bplist00 (nhị phân)</small>
+</div>
+<input type="file" id="file" accept=".plist,.xml,.mobileconfig,.pass,.strings" style="display:none">
+<div class="row" style="margin-top:10px">
+  <button id="bNew" class="sm">✚ Tạo plist mới</button>
+  <button id="bPasteXml" class="sm">Dán XML</button>
+  <span style="flex:1"></span>
+  <span id="info" class="chips"></span>
+</div>
+</section>
+
+<section class="glass card rise">
+<h2>Mobileconfig nhanh</h2>
+<div class="row">
+  <button id="bNewMC" class="sm p">✚ Tạo mobileconfig mới</button>
+</div>
+<div class="row" style="margin-top:10px">
+  <select id="tplSel" style="max-width:240px">
+    <option value="webclip">Web Clip (biểu tượng web)</option>
+    <option value="wifi">Wi-Fi</option>
+    <option value="dns">DNS mã hoá (DoH)</option>
+    <option value="restrictions">Hạn chế thiết bị</option>
+    <option value="mail">Tài khoản Mail</option>
+  </select>
+  <button id="bTpl" class="sm">Chèn payload</button>
+</div>
+<div class="hint">Chèn một payload mẫu vào PayloadContent của file đang mở. Nếu chưa có file, mục này tự tạo khung mobileconfig trước. Nhớ sửa các giá trị CHANGE_ME/placeholder sau khi chèn.</div>
+</section>
+
+<section class="glass card rise" id="editorCard" style="display:none">
+<h2>② Cây nội dung <span style="flex:1"></span>
+  <button id="bUndo" class="sm" title="Hoàn tác (Ctrl+Z)" disabled>↶ Hoàn tác</button>
+  <button id="bRedo" class="sm" title="Làm lại (Ctrl+Y)" disabled>↷ Làm lại</button>
+  <input id="search" type="text" placeholder="Tìm key hoặc giá trị…" style="max-width:220px;height:30px;font-size:12.5px">
+</h2>
+<div id="tree"></div>
+<div class="hint" id="treeHint"></div>
+</section>
+
+<section class="glass card rise" id="xmlCard" style="display:none">
+<h2>Mã XML <span style="flex:1"></span>
+  <button id="bRefreshXml" class="sm" style="display:none">Cập nhật mã XML</button>
+  <button id="bCopyXml" class="sm">Sao chép</button>
+</h2>
+<div class="hint" id="xmlHeavyHint" style="display:none">File khá nặng — mã XML không tự cập nhật theo từng thao tác để tránh giật lag. Bấm "Cập nhật mã XML" khi cần xem bản mới nhất (việc xuất file ở mục ③ luôn dùng dữ liệu mới nhất, không phụ thuộc ô này).</div>
+<textarea id="xml" rows="10" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
+<div class="hint">Sửa trực tiếp ở đây rồi bấm "Áp dụng XML" để nạp lại cây bên trên.</div>
+<div class="row" style="margin-top:8px"><button id="bApplyXml" class="sm p">Áp dụng XML</button></div>
+</section>
+
+<section class="glass card rise" id="outCard" style="display:none">
+<h2>③ Xuất file</h2>
+<div class="row">
+  <div class="seg" id="fmtSeg"><button data-f="xml" class="on">XML</button><button data-f="bplist">Binary (bplist)</button></div>
+</div>
+<div class="row" style="margin-top:12px">
+  <input id="outName" type="text" value="Info" style="max-width:220px">
+  <button id="go" class="p">⬇ Tải file</button>
+</div>
+<div id="status"></div>
+</section>
+
+<section class="glass card rise" id="certCard" style="display:none">
+<h2>④ Chứng chỉ &amp; Ký mobileconfig <span style="flex:1"></span>
+  <button id="certToggle" class="sm">Mở</button>
+</h2>
+<div class="hint">Tự tạo chứng chỉ (Root CA tự ký, hoặc chứng chỉ ký do 1 Root CA cấp) rồi dùng nó để <b>ký (CMS)</b> file mobileconfig — giúp profile không hiện cảnh báo "Hồ sơ chưa xác minh" trên iOS, <b>miễn là</b> Root CA đó đã được cài và tin cậy thủ công trên thiết bị. Đây không phải chứng chỉ của Apple, không liên quan ký ứng dụng/IPA.</div>
+<div id="certBody" style="display:none">
+
+  <h3 style="margin:14px 0 8px;font-size:13px">Tạo chứng chỉ mới</h3>
+  <div class="row">
+    <input id="certCN" type="text" placeholder="Tên chung (CN) — vd: Công ty của tôi Root CA" style="flex:1;min-width:160px">
+  </div>
+  <div class="row" style="margin-top:8px">
+    <input id="certOrg" type="text" placeholder="Tổ chức (tuỳ chọn)" style="flex:1;min-width:140px">
+    <select id="certType" style="flex:none">
+      <option value="ca">Root CA (tự ký)</option>
+      <option value="leaf">Chứng chỉ ký hồ sơ</option>
+    </select>
+    <input id="certDays" type="text" inputmode="numeric" value="3650" style="width:90px" title="Số ngày hiệu lực">
+  </div>
+  <div class="row" id="certIssuerRow" style="margin-top:8px;display:none">
+    <select id="certIssuerSel" style="flex:1"></select>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <button id="bMakeCert" class="sm p">Tạo chứng chỉ</button>
+  </div>
+  <div id="certResult" style="margin-top:10px;display:none">
+    <div class="hint" id="certResultInfo"></div>
+    <div class="row" style="margin-top:8px;flex-wrap:wrap">
+      <button id="bDlCrt" class="sm">Tải .pem (chứng chỉ)</button>
+      <button id="bDlRootProfile" class="sm" style="display:none">Tải mobileconfig cài Root CA</button>
+      <input id="certP12Pass" type="password" placeholder="Mật khẩu cho .p12" style="width:160px">
+      <button id="bDlP12" class="sm">Tải .p12 (cert+khoá riêng)</button>
+    </div>
+  </div>
+
+  <h3 style="margin:18px 0 8px;font-size:13px">Ký mobileconfig hiện tại</h3>
+  <div class="hint">Dùng chứng chỉ vừa tạo ở trên (nếu có), hoặc mở khoá 1 file .p12 có sẵn, rồi ký trực tiếp nội dung đang chỉnh sửa ở mục ② thành file .mobileconfig đã ký (định dạng CMS, giống Apple Configurator).</div>
+  <div class="row" style="margin-top:8px">
+    <input id="signP12File" type="file" accept=".p12,.pfx" style="flex:1;min-width:140px">
+    <input id="signP12Pass" type="password" placeholder="Mật khẩu .p12" style="width:140px">
+    <button id="bUnlockP12" class="sm">Mở khoá P12</button>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <span class="ro" id="signIdentityInfo">Chưa có chứng chỉ để ký.</span>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <button id="bSignMc" class="sm p" disabled>Ký &amp; tải mobileconfig đã ký</button>
+  </div>
+
+  <h3 style="margin:18px 0 8px;font-size:13px">Kiểm tra chữ ký 1 file .mobileconfig</h3>
+  <div class="row">
+    <input id="verifyMcFile" type="file" accept=".mobileconfig,.plist" style="flex:1">
+    <button id="bVerifyMc" class="sm">Kiểm tra</button>
+  </div>
+  <div class="hint" id="verifyMcResult"></div>
+
+  <div id="certStatus" style="margin-top:8px"></div>
+</div>
+</section>
+
+</main>
+<script>
+const enc=new TextEncoder(),dec=new TextDecoder();
+const catA=list=>{let n=0;for(const x of list)n+=x.length;const o=new Uint8Array(n);let p=0;for(const x of list){o.set(x,p);p+=x.length}return o};
+const cat=(...a)=>catA(a);
+const b64=b=>{let s='';for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(s.replace(/\s+/g,'')),c=>c.charCodeAt(0));
+const N=(t,v)=>({t,v});
+function toJS(n){switch(n.t){
+  case 'dict':{const o={};n.v.forEach(([k,x])=>{o[k]=toJS(x)});return o}
+  case 'array':return n.v.map(toJS);
+  case 'date':return {$date:n.v.toISOString().replace(/\.\d+Z$/,'Z')};
+  case 'data':return {$data:b64(n.v)};
+  case 'int':return typeof n.v==='bigint'?{$int:n.v.toString()}:n.v;
+  case 'real':return {$real:n.v};
+  case 'uid':return {$uid:n.v};
+  case 'null':return null;
+  default:return n.v}}
+function eq(a,b){
+  if(a.t!==b.t){if((a.t==='int'||a.t==='real')&&(b.t==='int'||b.t==='real'))return Number(a.v)===Number(b.v);return false}
+  switch(a.t){
+    case 'dict':return a.v.length===b.v.length&&a.v.every((e,i)=>e[0]===b.v[i][0]&&eq(e[1],b.v[i][1]));
+    case 'array':return a.v.length===b.v.length&&a.v.every((x,i)=>eq(x,b.v[i]));
+    case 'date':return Math.floor(a.v.getTime()/1000)===Math.floor(b.v.getTime()/1000);
+    case 'data':return same(a.v,b.v);
+    case 'real':return a.v===b.v||(Number.isNaN(a.v)&&Number.isNaN(b.v));
+    case 'null':return true;
+    default:return a.v===b.v}}
+function count(n){let c=1;if(n.t==='dict')n.v.forEach(e=>{c+=count(e[1])});else if(n.t==='array')n.v.forEach(x=>{c+=count(x)});return c}
+
+/* ================= bplist ================= */
+const APPLE_EPOCH=978307200000;
+function bplistParse(b){
+  if(b.length<40||String.fromCharCode(...b.subarray(0,8))!=='bplist00')throw new Error('Không phải bplist00');
+  const dv=new DataView(b.buffer,b.byteOffset,b.byteLength);const T=b.length-32;
+  const offSize=b[T+6],refSize=b[T+7];
+  const num=dv.getUint32(T+12),top=dv.getUint32(T+20),tab=dv.getUint32(T+28);
+  if(!offSize||offSize>8||!refSize||refSize>8||num<1||tab+num*offSize>T||top>=num)throw new Error('bplist hỏng (trailer)');
+  const rdInt=(p,n)=>{let v=0;for(let i=0;i<n;i++)v=v*256+b[p+i];return v};
+  const offs=[];for(let i=0;i<num;i++)offs.push(rdInt(tab+i*offSize,offSize));
+  const seen=new Set();
+  function lenAt(p,n){ // trả về [độ dài, vị trí sau]
+    if(n!==15)return[n,p+1];
+    const m=b[p+1];if((m>>4)!==1)throw new Error('bplist: độ dài mở rộng sai');
+    const sz=1<<(m&15);return[rdInt(p+2,sz),p+2+sz]}
+  function obj(i,depth){
+    if(depth>200)throw new Error('bplist lồng quá sâu');
+    if(i>=num)throw new Error('bplist: tham chiếu vượt quá');
+    const p=offs[i];if(p<8||p>=T)throw new Error('bplist: offset sai');
+    const m=b[p],hi=m>>4,lo=m&15;
+    switch(hi){
+      case 0:if(m===0)return N('null',null);if(m===8)return N('bool',false);if(m===9)return N('bool',true);throw new Error('bplist: marker lạ 0x'+m.toString(16));
+      case 1:{const sz=1<<lo;if(sz>8)throw new Error('bplist: số nguyên 128 bit chưa hỗ trợ');
+        if(sz===8){const v=dv.getBigInt64(p+1);return N('int',(v>=-9007199254740991n&&v<=9007199254740991n)?Number(v):v)}
+        return N('int',rdInt(p+1,sz))}
+      case 2:{if(lo===2)return N('real',dv.getFloat32(p+1));if(lo===3)return N('real',dv.getFloat64(p+1));throw new Error('bplist: real lạ')}
+      case 3:return N('date',new Date(APPLE_EPOCH+dv.getFloat64(p+1)*1000));
+      case 4:{const [n,q]=lenAt(p,lo);return N('data',b.slice(q,q+n))}
+      case 5:{const [n,q]=lenAt(p,lo);let s='';for(let k=0;k<n;k++)s+=String.fromCharCode(b[q+k]);return N('string',s)}
+      case 6:{const [n,q]=lenAt(p,lo);let s='';for(let k=0;k<n;k++)s+=String.fromCharCode(b[q+2*k]<<8|b[q+2*k+1]);return N('string',s)}
+      case 8:return N('uid',rdInt(p+1,lo+1));
+      case 10:case 12:{const [n,q]=lenAt(p,lo);if(seen.has(i))throw new Error('bplist: vòng lặp');seen.add(i);const a=[];for(let k=0;k<n;k++)a.push(obj(rdInt(q+k*refSize,refSize),depth+1));seen.delete(i);return N('array',a)}
+      case 13:{const [n,q]=lenAt(p,lo);if(seen.has(i))throw new Error('bplist: vòng lặp');seen.add(i);const e=[];
+        for(let k=0;k<n;k++){const key=obj(rdInt(q+k*refSize,refSize),depth+1);if(key.t!=='string')throw new Error('bplist: khoá dict không phải chuỗi');
+          e.push([key.v,obj(rdInt(q+(n+k)*refSize,refSize),depth+1)])}seen.delete(i);return N('dict',e)}
+      default:throw new Error('bplist: kiểu 0x'+m.toString(16)+' chưa hỗ trợ');
+    }}
+  return obj(top,0);
+}
+function bplistWrite(root){
+  const objs=[],strId=new Map();
+  function add(n){
+    if(n.t==='string'&&strId.has(n.v))return strId.get(n.v);
+    const id=objs.length,o={n,refs:[]};objs.push(o);
+    if(n.t==='string')strId.set(n.v,id);
+    if(n.t==='array')o.refs=n.v.map(add);
+    else if(n.t==='dict'){const ks=n.v.map(e=>add(N('string',e[0])));const vs=n.v.map(e=>add(e[1]));o.refs=ks.concat(vs)}
+    return id}
+  add(root);
+  const cnt=objs.length,refSize=cnt<256?1:cnt<65536?2:cnt<4294967296?4:8;
+  const be=(v,n)=>{const a=new Uint8Array(n);let x=BigInt(v);for(let i=n-1;i>=0;i--){a[i]=Number(x&0xffn);x>>=8n}return a};
+  const intObj=v=>v<256?cat(Uint8Array.of(0x10),be(v,1)):v<65536?cat(Uint8Array.of(0x11),be(v,2)):cat(Uint8Array.of(0x12),be(v,4));
+  const head=(base,n)=>n<15?Uint8Array.of(base|n):cat(Uint8Array.of(base|15),intObj(n));
+  function ser(o){const n=o.n;switch(n.t){
+    case 'null':return Uint8Array.of(0);
+    case 'bool':return Uint8Array.of(n.v?9:8);
+    case 'int':{const v=BigInt(n.v);
+      if(v>=0n&&v<=255n)return cat(Uint8Array.of(0x10),be(v,1));
+      if(v>=0n&&v<=65535n)return cat(Uint8Array.of(0x11),be(v,2));
+      if(v>=0n&&v<=4294967295n)return cat(Uint8Array.of(0x12),be(v,4));
+      return cat(Uint8Array.of(0x13),be(BigInt.asUintN(64,v),8))}
+    case 'real':{const a=new Uint8Array(9);a[0]=0x23;new DataView(a.buffer).setFloat64(1,n.v);return a}
+    case 'date':{const a=new Uint8Array(9);a[0]=0x33;new DataView(a.buffer).setFloat64(1,(n.v.getTime()-APPLE_EPOCH)/1000);return a}
+    case 'data':return cat(head(0x40,n.v.length),n.v);
+    case 'string':{const s=n.v;let ascii=true;for(let i=0;i<s.length;i++)if(s.charCodeAt(i)>127){ascii=false;break}
+      if(ascii){const a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return cat(head(0x50,s.length),a)}
+      const a=new Uint8Array(s.length*2);for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a[2*i]=c>>8;a[2*i+1]=c&255}return cat(head(0x60,s.length),a)}
+    case 'uid':{const sz=n.v<256?1:n.v<65536?2:4;return cat(Uint8Array.of(0x80|(sz-1)),be(n.v,sz))}
+    case 'array':return catA([head(0xa0,o.refs.length)].concat(o.refs.map(r=>be(r,refSize))));
+    case 'dict':{const c=o.refs.length/2;return catA([head(0xd0,c)].concat(o.refs.map(r=>be(r,refSize))))}
+    default:throw new Error('Không ghi được kiểu '+n.t)}}
+  const parts=[enc.encode('bplist00')];const offsets=[];let pos=8;
+  objs.forEach(o=>{const s=ser(o);offsets.push(pos);parts.push(s);pos+=s.length});
+  const offSize=pos<256?1:pos<65536?2:pos<4294967296?4:8;
+  offsets.forEach(v=>parts.push(be(v,offSize)));
+  const trailer=cat(new Uint8Array(5),Uint8Array.of(0,offSize,refSize),be(cnt,8),be(0,8),be(pos,8));
+  parts.push(trailer);
+  return catA(parts);
+}
+
+/* ================= XML plist ================= */
+function xmlParse(text){
+  const doc=new DOMParser().parseFromString(text.replace(/^﻿/,''),'application/xml');
+  const err=doc.querySelector('parsererror');if(err)throw new Error('XML sai: '+err.textContent.replace(/\s+/g,' ').slice(0,200));
+  const root=doc.documentElement;if(!root||root.nodeName!=='plist')throw new Error('Không có thẻ <plist> ở gốc');
+  const first=Array.from(root.children)[0];if(!first)throw new Error('<plist> rỗng');
+  function val(e,depth){
+    if(depth>200)throw new Error('plist lồng quá sâu');
+    const t=e.nodeName,x=e.textContent;
+    switch(t){
+      case 'dict':{const kids=Array.from(e.children),ent=[];
+        for(let i=0;i<kids.length;i+=2){if(kids[i].nodeName!=='key')throw new Error('Trong <dict> cần <key>, gặp <'+kids[i].nodeName+'>');
+          if(!kids[i+1])throw new Error('Khoá "'+kids[i].textContent+'" thiếu giá trị');ent.push([kids[i].textContent,val(kids[i+1],depth+1)])}
+        return N('dict',ent)}
+      case 'array':return N('array',Array.from(e.children).map(c=>val(c,depth+1)));
+      case 'string':return N('string',x);
+      case 'integer':{const s=x.trim();if(!/^[+-]?\d+$/.test(s))throw new Error('<integer> sai: '+s);const v=BigInt(s);return N('int',(v>=-9007199254740991n&&v<=9007199254740991n)?Number(v):v)}
+      case 'real':{const s=x.trim().toLowerCase();return N('real',s==='nan'?NaN:s==='inf'||s==='+inf'?Infinity:s==='-inf'?-Infinity:parseFloat(s))}
+      case 'true':return N('bool',true);
+      case 'false':return N('bool',false);
+      case 'date':{const d=new Date(x.trim());if(isNaN(d))throw new Error('<date> sai: '+x);return N('date',d)}
+      case 'data':{try{return N('data',x.trim()?unb64(x):new Uint8Array(0))}catch(er){throw new Error('<data> không phải base64')}}
+      default:throw new Error('Thẻ lạ <'+t+'>')}}
+  return val(first,0);
+}
+const xesc=s=>String(s).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F￾￿]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function xmlWrite(root){
+  const out=['<?xml version="1.0" encoding="UTF-8"?>','<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">','<plist version="1.0">'];
+  function w(n,d){const ind='\t'.repeat(d);switch(n.t){
+    case 'dict':if(!n.v.length){out.push(ind+'<dict/>');break}out.push(ind+'<dict>');n.v.forEach(([k,x])=>{out.push(ind+'\t<key>'+xesc(k)+'</key>');w(x,d+1)});out.push(ind+'</dict>');break;
+    case 'array':if(!n.v.length){out.push(ind+'<array/>');break}out.push(ind+'<array>');n.v.forEach(x=>w(x,d+1));out.push(ind+'</array>');break;
+    case 'string':out.push(ind+'<string>'+xesc(n.v)+'</string>');break;
+    case 'int':out.push(ind+'<integer>'+n.v.toString()+'</integer>');break;
+    case 'real':out.push(ind+'<real>'+(Number.isNaN(n.v)?'nan':n.v===Infinity?'inf':n.v===-Infinity?'-inf':Number.isInteger(n.v)&&Math.abs(n.v)<1e15?n.v.toFixed(1):String(n.v))+'</real>');break;
+    case 'bool':out.push(ind+(n.v?'<true/>':'<false/>'));break;
+    case 'date':out.push(ind+'<date>'+n.v.toISOString().replace(/\.\d+Z$/,'Z')+'</date>');break;
+    case 'data':{if(!n.v.length){out.push(ind+'<data></data>');break}out.push(ind+'<data>');const s=b64(n.v);for(let i=0;i<s.length;i+=68)out.push(ind+s.slice(i,i+68));out.push(ind+'</data>');break}
+    case 'null':out.push(ind+'<string></string>');break;
+    case 'uid':out.push(ind+'<integer>'+n.v+'</integer>');break;
+    default:throw new Error('Không ghi XML được kiểu '+n.t)}}
+  w(root,0);out.push('</plist>','');return out.join('\n');
+}
+
+/* ================= nhận dạng + mở file ================= */
+function startsWithText(b,s,skipWs){let i=0;if(skipWs){if(b[0]===0xEF&&b[1]===0xBB&&b[2]===0xBF)i=3;while(i<b.length&&(b[i]===32||b[i]===9||b[i]===10||b[i]===13))i++}
+  for(let k=0;k<s.length;k++)if(b[i+k]!==s.charCodeAt(k))return false;return true}
+function detect(b){
+  if(b.length<4)return'unknown';
+  if(startsWithText(b,'bplist00'))return'bplist';
+  if(startsWithText(b,'<?xml',true)||startsWithText(b,'<plist',true)||startsWithText(b,'<!DOCTYPE',true))return'xml';
+  if(startsWithText(b,'-----BEGIN',true))return'pem';
+  if(b[0]===0x30){try{const n=ber(b,0);if(n.tag===0x30&&n.kids[0]&&n.kids[0].tag===6)return'cms'}catch(e){}}
+  return'unknown';
+}
+
+async function openPlist(bytes){
+  const res={chain:[]};let cur=bytes;
+  for(let lvl=0;lvl<4;lvl++){
+    const k=detect(cur);
+    if(k==='bplist'){res.tree=bplistParse(cur);res.srcFormat='bplist';res.chain.push('bplist');return res}
+    if(k==='xml'){res.srcFormat='xml';res.chain.push('XML');const txt=dec.decode(cur);res.xmlText=txt;res.tree=xmlParse(txt);return res}
+    const asText=dec.decode(cur).trim();
+    if(lvl===0&&/^[A-Za-z0-9+\/=\s]{40,}$/.test(asText)){try{cur=unb64(asText);res.chain.push('base64');continue}catch(e){}}
+    throw new Error('Không nhận dạng được định dạng (không phải plist XML hay bplist)');
+  }
+  throw new Error('File lồng quá nhiều lớp');
+}
+const UUID_RE=/^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$/;
+const newUuid=()=>{if(globalThis.crypto&&crypto.randomUUID)return crypto.randomUUID().toUpperCase();const a=new Uint8Array(16);crypto.getRandomValues(a);a[6]=a[6]&15|64;a[8]=a[8]&63|128;const h=[...a].map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase();return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20)};
+const same=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
+window.PL={N,toJS,eq,count,b64,unb64,cat,catA,bplistParse,bplistWrite,xmlParse,xmlWrite,detect,openPlist,newUuid,UUID_RE};
+(()=>{
+'use strict';
+/* =====================================================================
+   Thư viện chứng chỉ X.509 / PKCS#12 / CMS tối giản, không phụ thuộc thư
+   viện ngoài — dùng WebCrypto (RSA-2048 + SHA-256). Chỉ phục vụ việc:
+     - tạo chứng chỉ Root CA tự ký, hoặc chứng chỉ ký (có thể do 1 Root CA
+       đã tạo cấp), để CÀI VÀO THIẾT BỊ CỦA BẠN và KÝ file .mobileconfig
+       (giúp profile không hiện cảnh báo "Chưa xác minh" trên iOS, MIỄN LÀ
+       Root CA đó đã được người dùng cài & tin cậy thủ công trên máy).
+     - xuất .pem / .p12 (có mật khẩu) để lưu/trao đổi.
+     - ký (CMS SignedData, giống định dạng Apple Configurator dùng) và xác
+       minh chữ ký của 1 file .mobileconfig.
+   Đây KHÔNG phải chứng chỉ của Apple/WWDR, không ký code/IPA, không gắn
+   với phần cứng/thiết bị cụ thể — chỉ là hạ tầng khoá công khai tự quản lý
+   của riêng bạn, giống như "tự làm CA nội bộ" bằng openssl.
+   ===================================================================== */
+const te=new TextEncoder();
+const OID={
+  data:'1.2.840.113549.1.7.1',
+  sha256WithRSA:'1.2.840.113549.1.1.11',
+  rsaEncryption:'1.2.840.113549.1.1.1',
+  commonName:'2.5.4.3',organization:'2.5.4.10',organizationalUnit:'2.5.4.11',country:'2.5.4.6',
+  basicConstraints:'2.5.29.19',keyUsage:'2.5.29.15',subjectKeyIdentifier:'2.5.29.14',authorityKeyIdentifier:'2.5.29.35',
+  pkcs8ShroudedKeyBag:'1.2.840.113549.1.12.10.1.2',certBag:'1.2.840.113549.1.12.10.1.3',x509Certificate:'1.2.840.113549.1.9.22.1',
+  pbes2:'1.2.840.113549.1.5.13',pbkdf2:'1.2.840.113549.1.5.12',hmacSha256:'1.2.840.113549.2.9',aes256Cbc:'2.16.840.1.101.3.4.1.42',sha256:'2.16.840.1.101.3.4.2.1'
+};
+const CMS_OID={signedData:'1.2.840.113549.1.7.2',contentType:'1.2.840.113549.1.9.3',messageDigest:'1.2.840.113549.1.9.4'};
+
+/* ---------- DER helpers ---------- */
+function concatBytes(...parts){const size=parts.reduce((n,p)=>n+p.length,0);const out=new Uint8Array(size);let at=0;for(const p of parts){out.set(p,at);at+=p.length}return out}
+function encodeLen(n){if(n<128)return Uint8Array.of(n);const a=[];while(n>0){a.unshift(n&255);n=Math.floor(n/256)}return Uint8Array.of(0x80|a.length,...a)}
+function tlv(tag,content){return concatBytes(Uint8Array.of(tag),encodeLen(content.length),content)}
+function seq(...v){return tlv(0x30,concatBytes(...v))}
+function pset(...v){return tlv(0x31,concatBytes(...v))}
+function explicitTag(n,v){return tlv(0xa0+n,v)}
+function octet(v){return tlv(0x04,v)}
+function nullDer(){return Uint8Array.of(0x05,0x00)}
+function boolDer(v){return tlv(0x01,Uint8Array.of(v?0xff:0x00))}
+function utf8s(v){return tlv(0x0c,te.encode(v))}
+function printable(v){return tlv(0x13,te.encode(v))}
+function bitString(v,unused=0){return tlv(0x03,concatBytes(Uint8Array.of(unused),v))}
+function base128(n){n=BigInt(n);const out=[Number(n&127n)];n>>=7n;while(n>0n){out.unshift(Number(n&127n)|128);n>>=7n}return out}
+function oid(value){const a=value.split('.').map(BigInt);const all=[...base128(a[0]*40n+a[1])];for(let i=2;i<a.length;i++)all.push(...base128(a[i]));return tlv(0x06,Uint8Array.from(all))}
+function integer(value){let a;if(typeof value==='number'||typeof value==='bigint'){let n=BigInt(value);if(n<0n)throw new Error('DER integer phải không âm');a=[];do{a.unshift(Number(n&255n));n>>=8n}while(n>0n);if(a[0]&128)a.unshift(0)}else{a=Array.from(value);while(a.length>1&&a[0]===0)a.shift();if(a[0]&128)a.unshift(0);if(a.every(b=>b===0))a=[0]}return tlv(0x02,Uint8Array.from(a))}
+function algId(oidText,params=null){return params===null?seq(oid(oidText)):seq(oid(oidText),params)}
+function extension(oidText,critical,valueDer){return critical?seq(oid(oidText),boolDer(true),octet(valueDer)):seq(oid(oidText),octet(valueDer))}
+function nameDer({cn,organization,orgUnit,country}){
+  const rdns=[];
+  if(country)rdns.push(pset(seq(oid(OID.country),printable(String(country).toUpperCase().slice(0,2)))));
+  if(organization)rdns.push(pset(seq(oid(OID.organization),utf8s(organization))));
+  if(orgUnit)rdns.push(pset(seq(oid(OID.organizationalUnit),utf8s(orgUnit))));
+  rdns.push(pset(seq(oid(OID.commonName),utf8s(cn||'Plist Editor'))));
+  return seq(...rdns);
+}
+function utcTime(date){const p=n=>String(n).padStart(2,'0');const y=date.getUTCFullYear()%100;return tlv(0x17,te.encode(String(y).padStart(2,'0')+p(date.getUTCMonth()+1)+p(date.getUTCDate())+p(date.getUTCHours())+p(date.getUTCMinutes())+p(date.getUTCSeconds())+'Z'))}
+function readDerElement(data,offset=0){const tag=data[offset];let i=offset+1,len=data[i++];if(len&0x80){const count=len&0x7f;len=0;for(let j=0;j<count;j++)len=(len<<8)|data[i++]}const end=i+len;return{tag,content:data.slice(i,end),next:end}}
+function pem(label,der){const chunkSize=0x6000;let b64='';for(let i=0;i<der.length;i+=chunkSize){const chunk=der.subarray(i,Math.min(i+chunkSize,der.length));let binary='';for(let j=0;j<chunk.length;j++)binary+=String.fromCharCode(chunk[j]);b64+=btoa(binary)}const lines=b64.match(/.{1,64}/g)||[];return`-----BEGIN ${label}-----\n${lines.join('\n')}\n-----END ${label}-----\n`}
+function randomBytes(n){const v=new Uint8Array(n);crypto.getRandomValues(v);return v}
+
+/* ---------- tạo chứng chỉ X.509 (tự ký, hoặc do 1 CA khác cấp) ---------- */
+async function createX509(fields,issuerIdentity=null){
+  const pair=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:Uint8Array.of(1,0,1),hash:'SHA-256'},true,['sign','verify']);
+  const spki=new Uint8Array(await crypto.subtle.exportKey('spki',pair.publicKey));
+  const pkcs8=new Uint8Array(await crypto.subtle.exportKey('pkcs8',pair.privateKey));
+  const now=new Date(),notBefore=new Date(now.getTime()-60_000),notAfter=new Date(now.getTime()+Number(fields.days||3650)*86400_000);
+  let serial=randomBytes(16);serial[0]&=0x7f;if(serial.every(x=>x===0))serial[serial.length-1]=1;
+  const signatureAlg=algId(OID.sha256WithRSA,nullDer());
+  const subject=nameDer(fields);
+  const issuer=issuerIdentity?issuerIdentity.cert.subjectRaw:subject;
+  const isCA=fields.certType==='ca';
+  const keyUsage=isCA?bitString(Uint8Array.of(0x86),1):bitString(Uint8Array.of(0xc0),6); // CA: keyCertSign+cRLSign | leaf: digitalSignature+nonRepudiation (ký CMS)
+  const basicConstraints=isCA?seq(boolDer(true),integer(0)):seq();
+  const extensionParts=[extension(OID.basicConstraints,true,basicConstraints),extension(OID.keyUsage,true,keyUsage)];
+  const spkiOuter=readDerElement(spki,0),algElement=readDerElement(spkiOuter.content,0),subjectPublicKeyBits=readDerElement(spkiOuter.content,algElement.next);
+  const ski=new Uint8Array(await crypto.subtle.digest('SHA-1',subjectPublicKeyBits.content.slice(1)));
+  extensionParts.push(extension(OID.subjectKeyIdentifier,false,octet(ski)));
+  let aki=ski;
+  if(issuerIdentity){
+    const ipo=readDerElement(issuerIdentity.cert.spki,0),ia=readDerElement(ipo.content,0),ib=readDerElement(ipo.content,ia.next);
+    aki=new Uint8Array(await crypto.subtle.digest('SHA-1',ib.content.slice(1)));
+  }
+  extensionParts.push(extension(OID.authorityKeyIdentifier,false,seq(tlv(0x80,aki))));
+  const extensions=seq(...extensionParts);
+  const tbs=seq(explicitTag(0,integer(2)),integer(serial),signatureAlg,issuer,seq(utcTime(notBefore),utcTime(notAfter)),subject,spki,explicitTag(3,extensions));
+  const signingKey=issuerIdentity?issuerIdentity.privateKey:pair.privateKey;
+  const signature=new Uint8Array(await crypto.subtle.sign({name:'RSASSA-PKCS1-v1_5'},signingKey,tbs));
+  const certDer=seq(tbs,signatureAlg,bitString(signature));
+  return{certDer,pkcs8,notBefore,notAfter,serial:Array.from(serial).map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase(),pem:pem('CERTIFICATE',certDer),issuerCertDer:issuerIdentity?issuerIdentity.cert.der.slice():null};
+}
+
+/* ---------- PKCS#12 (.p12/.pfx) — đóng gói chứng chỉ + khoá riêng có mật khẩu ---------- */
+function repeatToBlock(bytes,block){if(bytes.length===0)return new Uint8Array(0);const len=Math.ceil(bytes.length/block)*block;const out=new Uint8Array(len);for(let i=0;i<len;i++)out[i]=bytes[i%bytes.length];return out}
+function bmpPassword(pass){const out=new Uint8Array((pass.length+1)*2);for(let i=0;i<pass.length;i++){const c=pass.charCodeAt(i);out[i*2]=c>>8;out[i*2+1]=c&255}return out}
+async function pkcs12Kdf(password,salt,id,iterations,length){
+  const u=32,v=64;const D=new Uint8Array(v).fill(id);const S=repeatToBlock(salt,v);const P=repeatToBlock(bmpPassword(password),v);const I=concatBytes(S,P);const result=new Uint8Array(Math.ceil(length/u)*u);let outAt=0;
+  for(let block=0;outAt<length;block++){
+    let A=concatBytes(D,I);
+    for(let j=0;j<iterations;j++)A=new Uint8Array(await crypto.subtle.digest('SHA-256',A));
+    const take=Math.min(u,length-outAt);for(let i=0;i<take;i++)result[outAt++]=A[i];
+    if(outAt<length){const B=new Uint8Array(v);for(let i=0;i<v;i++)B[i]=A[i%u];for(let off=0;off<I.length;off+=v){let carry=1;for(let j=v-1;j>=0;j--){const sum=I[off+j]+B[j]+carry;I[off+j]=sum&255;carry=sum>>>8}}}
+  }
+  return result.slice(0,length);
+}
+function contentInfoData(dataDer){return seq(oid(OID.data),explicitTag(0,octet(dataDer)))}
+async function createP12(cert,password){
+  const salt=randomBytes(16),iv=randomBytes(16),iterations=100000;
+  const material=await crypto.subtle.importKey('raw',te.encode(password),'PBKDF2',false,['deriveKey']);
+  const aesKey=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations,hash:'SHA-256'},material,{name:'AES-CBC',length:256},false,['encrypt']);
+  const encryptedKey=new Uint8Array(await crypto.subtle.encrypt({name:'AES-CBC',iv},aesKey,cert.pkcs8));
+  const pbkdf2Params=seq(octet(salt),integer(iterations),integer(32),algId(OID.hmacSha256,nullDer()));
+  const kdfAlg=seq(oid(OID.pbkdf2),pbkdf2Params);
+  const cipherAlg=seq(oid(OID.aes256Cbc),octet(iv));
+  const pbes2Alg=seq(oid(OID.pbes2),seq(kdfAlg,cipherAlg));
+  const encryptedPrivateKeyInfo=seq(pbes2Alg,octet(encryptedKey));
+  const shroudedKeyBag=seq(oid(OID.pkcs8ShroudedKeyBag),explicitTag(0,encryptedPrivateKeyInfo));
+  const certDerList=[cert.certDer];if(cert.issuerCertDer)certDerList.push(cert.issuerCertDer);
+  const certBags=certDerList.map(certDer=>{const value=seq(oid(OID.x509Certificate),explicitTag(0,octet(certDer)));return seq(oid(OID.certBag),explicitTag(0,value))});
+  const authenticatedSafe=seq(contentInfoData(seq(...certBags)),contentInfoData(seq(shroudedKeyBag)));
+  const macSalt=randomBytes(16),macIterations=10000;
+  const macKeyBytes=await pkcs12Kdf(password,macSalt,3,macIterations,32);
+  const macKey=await crypto.subtle.importKey('raw',macKeyBytes,{name:'HMAC',hash:'SHA-256'},false,['sign']);
+  const mac=new Uint8Array(await crypto.subtle.sign('HMAC',macKey,authenticatedSafe));
+  const digestInfo=seq(algId(OID.sha256,nullDer()),octet(mac));
+  const macData=seq(digestInfo,octet(macSalt),integer(macIterations));
+  return seq(integer(3),contentInfoData(authenticatedSafe),macData);
+}
+
+/* ---------- đọc/parse chứng chỉ X.509 DER, kiểm tra chữ ký ---------- */
+function readASN1(bytes,offset=0){
+  if(offset<0||offset+2>bytes.length)throw new Error('Dữ liệu ASN.1 bị cắt ngắn.');
+  const start=offset,tag=bytes[offset++];let len=bytes[offset++];
+  if(len===0x80)throw new Error('Không hỗ trợ ASN.1 indefinite length.');
+  if(len&0x80){const n=len&0x7f;if(n===0||n>6||offset+n>bytes.length)throw new Error('Chiều dài ASN.1 không hợp lệ.');len=0;for(let i=0;i<n;i++)len=len*256+bytes[offset++]}
+  const headerLength=offset-start,end=offset+len;if(end>bytes.length)throw new Error('Dữ liệu ASN.1 bị cắt ngắn.');
+  return{tag,start,headerLength,content:bytes.slice(offset,end),raw:bytes.slice(start,end),end};
+}
+function asn1Children(node){const out=[];let pos=0;while(pos<node.content.length){const item=readASN1(node.content,pos);out.push(item);if(item.end<=pos)throw new Error('ASN.1 parser không thể tiến tiếp.');pos=item.end}if(pos!==node.content.length)throw new Error('ASN.1 child length không khớp.');return out}
+function decodeOID(node){if(node.tag!==0x06)throw new Error('Trường OID không hợp lệ.');const b=node.content;if(!b.length)throw new Error('OID rỗng.');const nums=[];let n=0n;for(let i=0;i<b.length;i++){n=(n<<7n)|BigInt(b[i]&0x7f);if(!(b[i]&0x80)){nums.push(n);n=0n}}if(b[b.length-1]&0x80)throw new Error('OID bị cắt ngắn.');const first=nums.shift();let a,b0;if(first<40n){a=0n;b0=first}else if(first<80n){a=1n;b0=first-40n}else{a=2n;b0=first-80n}return[a,b0,...nums].map(String).join('.')}
+function bytesEqual(a,b){if(!a||!b||a.length!==b.length)return false;let diff=0;for(let i=0;i<a.length;i++)diff|=a[i]^b[i];return diff===0}
+function hexBytes(bytes,sep=':'){return Array.from(bytes||[]).map(v=>v.toString(16).padStart(2,'0').toUpperCase()).join(sep)}
+function decodeASNString(node){try{if(node.tag===0x1e){let out='';for(let i=0;i+1<node.content.length;i+=2)out+=String.fromCharCode((node.content[i]<<8)|node.content[i+1]);return out}return new TextDecoder('utf-8',{fatal:false}).decode(node.content)}catch(e){return'[không giải mã được]'}}
+function parseX509Name(node){const fields={};for(const setNode of asn1Children(node)){for(const attr of asn1Children(setNode)){const p=asn1Children(attr);if(p.length<2)continue;let name;try{name=decodeOID(p[0])}catch(e){continue}const key=({'2.5.4.3':'CN','2.5.4.10':'O','2.5.4.11':'OU','2.5.4.6':'C'})[name]||name;(fields[key]??=[]).push(decodeASNString(p[1]))}}return fields}
+function parseTimeNode(node){const raw=decodeASNString(node).trim();let m;if(node.tag===0x17){m=raw.match(/^(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})?Z$/);if(!m)throw new Error('UTCTime không hợp lệ.');let y=Number(m[1]);y+=y>=50?1900:2000;return new Date(Date.UTC(y,Number(m[2])-1,Number(m[3]),Number(m[4]),Number(m[5]),Number(m[6]||0)))}if(node.tag===0x18){m=raw.match(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})?Z$/);if(!m)throw new Error('GeneralizedTime không hợp lệ.');return new Date(Date.UTC(Number(m[1]),Number(m[2])-1,Number(m[3]),Number(m[4]),Number(m[5]),Number(m[6]||0)))}throw new Error('Loại dữ liệu thời gian ASN.1 chưa được hỗ trợ.')}
+function parseCertFileBytes(bytes){let der=bytes;const text=new TextDecoder('ascii').decode(bytes);if(text.includes('-----BEGIN CERTIFICATE-----')){const match=text.match(/-----BEGIN CERTIFICATE-----([\s\S]*?)-----END CERTIFICATE-----/);if(!match)throw new Error('Không tìm thấy khối PEM CERTIFICATE đầy đủ.');const b64=match[1].replace(/\s/g,'');let binary;try{binary=atob(b64)}catch(e){throw new Error('Base64 trong PEM không hợp lệ.')}der=Uint8Array.from(binary,c=>c.charCodeAt(0))}return der}
+function parseCertificateDer(der){
+  const outer=readASN1(der,0);if(outer.tag!==0x30||outer.end!==der.length)throw new Error('Không phải chứng chỉ X.509 DER hợp lệ hoặc tệp chứa dữ liệu thừa.');
+  const outerParts=asn1Children(outer);if(outerParts.length!==3||outerParts[0].tag!==0x30||outerParts[2].tag!==0x03)throw new Error('Cấu trúc Certificate ASN.1 không hợp lệ.');
+  const tbs=outerParts[0],sigAlg=asn1Children(outerParts[1]),signatureBits=outerParts[2];if(sigAlg.length<1)throw new Error('Không đọc được thuật toán chữ ký.');const sigOid=decodeOID(sigAlg[0]);
+  const c=asn1Children(tbs);let i=0;if(c[i]&&c[i].tag===0xa0)i++;const serialNode=c[i++],tbsSignatureAlgNode=c[i++],issuerNode=c[i++],validityNode=c[i++],subjectNode=c[i++],spkiNode=c[i++];
+  if(!serialNode||!tbsSignatureAlgNode||!issuerNode||!validityNode||!subjectNode||!spkiNode||spkiNode.tag!==0x30)throw new Error('Thiếu trường bắt buộc trong TBSCertificate.');
+  const tbsSigParts=asn1Children(tbsSignatureAlgNode);const tbsSignatureAlgorithmOid=tbsSigParts.length?decodeOID(tbsSigParts[0]):'';
+  const v=asn1Children(validityNode);if(v.length!==2)throw new Error('Validity có cấu trúc không hợp lệ.');const validFrom=parseTimeNode(v[0]),validTo=parseTimeNode(v[1]);
+  const spkiParts=asn1Children(spkiNode);if(spkiParts.length<2)throw new Error('SubjectPublicKeyInfo không hợp lệ.');const pubAlgParts=asn1Children(spkiParts[0]);const pubOid=decodeOID(pubAlgParts[0]);
+  let extensionNode=null;for(const ch of c){if(ch.tag===0xa3){extensionNode=ch;break}}
+  const ext={};if(extensionNode){const seqNode=readASN1(extensionNode.content,0);if(seqNode.tag!==0x30)throw new Error('Extensions không hợp lệ.');for(const en of asn1Children(seqNode)){const ep=asn1Children(en);if(ep.length<2)continue;const id=decodeOID(ep[0]);let oi=1;if(ep[oi]&&ep[oi].tag===0x01)oi++;if(!ep[oi]||ep[oi].tag!==0x04)continue;let value=null;try{value=readASN1(ep[oi].content,0)}catch(e){}ext[id]={value}}}
+  let isCA=false;if(ext['2.5.29.19']&&ext['2.5.29.19'].value){const bc=asn1Children(ext['2.5.29.19'].value);if(bc[0]&&bc[0].tag===0x01)isCA=bc[0].content[0]!==0}
+  const subjectFields=parseX509Name(subjectNode),issuerFields=parseX509Name(issuerNode);const signature=signatureBits.content.length?signatureBits.content.slice(1):new Uint8Array();
+  return{der:der.slice(),tbs:tbs.raw,signature,signatureAlgorithmOid:sigOid,tbsSignatureAlgorithmOid,signatureAlgMatch:sigOid===tbsSignatureAlgorithmOid,publicKeyAlgorithmOid:pubOid,spki:spkiNode.raw,serial:hexBytes(serialNode.content,''),issuerRaw:issuerNode.raw,subjectRaw:subjectNode.raw,isSelfSigned:bytesEqual(issuerNode.raw,subjectNode.raw),subjectFields,issuerFields,validFrom,validTo,isCA};
+}
+async function verifyCertificateSignature(cert,issuer){
+  if(cert.signatureAlgMatch===false)return{supported:true,valid:false,message:'Thuật toán chữ ký trong TBSCertificate không khớp thuật toán chữ ký bên ngoài.'};
+  if(cert.signatureAlgorithmOid!==OID.sha256WithRSA)return{supported:false,valid:null,message:'Thuật toán chữ ký chưa được hỗ trợ (cần RSASSA-PKCS1-v1_5 + SHA-256).'};
+  if(issuer.publicKeyAlgorithmOid!==OID.rsaEncryption)return{supported:false,valid:null,message:'Khóa issuer không phải RSA; chưa được hỗ trợ bởi bộ xác minh này.'};
+  try{const key=await crypto.subtle.importKey('spki',issuer.spki,{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']);const valid=await crypto.subtle.verify({name:'RSASSA-PKCS1-v1_5'},key,cert.signature,cert.tbs);return{supported:true,valid,message:valid?'Chữ ký số hợp lệ.':'Chữ ký số không khớp với dữ liệu hoặc khóa issuer.'}}catch(e){return{supported:false,valid:null,message:'Không thể xác minh chữ ký bằng Web Crypto: '+(e.message||'lỗi không xác định')}}
+}
+async function certificateFingerprint(der){return hexBytes(new Uint8Array(await crypto.subtle.digest('SHA-256',der)))}
+function makeUUID(){const b=randomBytes(16);b[6]=(b[6]&0x0f)|0x40;b[8]=(b[8]&0x3f)|0x80;const h=Array.from(b,x=>x.toString(16).padStart(2,'0'));return(h.slice(0,4).join('')+'-'+h.slice(4,6).join('')+'-'+h.slice(6,8).join('')+'-'+h.slice(8,10).join('')+'-'+h.slice(10).join('')).toUpperCase()}
+function base64Bytes(bytes){let out='';const step=0x6000;for(let i=0;i<bytes.length;i+=step){const chunk=bytes.subarray(i,Math.min(i+step,bytes.length));let bin='';for(let j=0;j<chunk.length;j++)bin+=String.fromCharCode(chunk[j]);out+=btoa(bin)}return out}
+function xmlEsc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;')}
+// profile .mobileconfig để CÀI Root CA vào máy (payload PayloadType=com.apple.security.root) — người dùng phải tự vào Cài đặt > bấm Tin cậy hoàn toàn sau khi cài, iOS không tự tin cậy CA lạ.
+function makeRootMobileConfig(certDer,commonName){
+  const payloadUUID=makeUUID(),profileUUID=makeUUID(),id='com.example.certstudio.root.'+makeUUID().slice(0,8).toLowerCase();
+  const display=xmlEsc(commonName||'Root CA');const cert64=base64Bytes(certDer);
+  const xml='<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0"><dict><key>PayloadContent</key><array><dict><key>PayloadContent</key><data>'+cert64+'</data><key>PayloadDescription</key><string>Chứng chỉ Root CA '+display+'. Chỉ cài nếu bạn tự tạo và tin cậy CA này.</string><key>PayloadDisplayName</key><string>Root CA - '+display+'</string><key>PayloadIdentifier</key><string>'+id+'</string><key>PayloadType</key><string>com.apple.security.root</string><key>PayloadUUID</key><string>'+payloadUUID+'</string><key>PayloadVersion</key><integer>1</integer></dict></array><key>PayloadDisplayName</key><string>Root CA - '+display+'</string><key>PayloadIdentifier</key><string>'+id+'.profile</string><key>PayloadRemovalDisallowed</key><false/><key>PayloadType</key><string>Configuration</string><key>PayloadUUID</key><string>'+profileUUID+'</string><key>PayloadVersion</key><integer>1</integer></dict></plist>\n';
+  return new Blob([xml],{type:'application/x-apple-aspen-config'});
+}
+
+/* ---------- đọc & mở khoá 1 file .p12/.pfx có sẵn ---------- */
+function derIntNumber(node){let n=0;for(const b of node.content)n=n*256+b;return n}
+function derContentInfoData(ci){const parts=asn1Children(ci);if(parts.length<2||decodeOID(parts[0])!==OID.data||parts[1].tag!==0xa0)throw new Error('PKCS#12 SafeContents dùng kiểu ContentInfo chưa hỗ trợ.');const oct=readASN1(parts[1].content,0);if(oct.tag!==0x04)throw new Error('ContentInfo không chứa OCTET STRING dữ liệu.');return oct.content}
+function certificateIssuerSerial(cert){const outer=readASN1(cert.der,0),outerParts=asn1Children(outer),tbsParts=asn1Children(outerParts[0]);let i=0;if(tbsParts[i]&&tbsParts[i].tag===0xa0)i++;const serial=tbsParts[i++];i++;const issuer=tbsParts[i++];return{issuerRaw:issuer.raw,serialRaw:serial.raw}}
+async function verifyP12AndExtractIdentity(bytes,password){
+  const pfx=readASN1(bytes,0);if(pfx.tag!==0x30||pfx.end!==bytes.length)throw new Error('Tệp không phải PKCS#12 DER hoàn chỉnh.');const pc=asn1Children(pfx);if(pc.length<3||derIntNumber(pc[0])!==3)throw new Error('Cấu trúc PFX không hợp lệ hoặc không được hỗ trợ.');
+  const authenticatedSafe=derContentInfoData(pc[1]);const md=asn1Children(pc[2]);if(md.length<2)throw new Error('Thiếu MacData trong P12.');const di=asn1Children(md[0]);if(di.length<2)throw new Error('DigestInfo của P12 không hợp lệ.');const macOid=decodeOID(asn1Children(di[0])[0]);if(macOid!==OID.sha256)throw new Error('Bản này chỉ hỗ trợ P12 có MAC SHA-256.');const expectedMac=di[1].content,salt=md[1].content,iterations=md[2]?derIntNumber(md[2]):1;if(iterations<1||iterations>2000000)throw new Error('Số vòng MAC nằm ngoài ngưỡng xử lý an toàn.');
+  const macKeyBytes=await pkcs12Kdf(password,salt,3,iterations,32);const macKey=await crypto.subtle.importKey('raw',macKeyBytes,{name:'HMAC',hash:'SHA-256'},false,['sign']);const actualMac=new Uint8Array(await crypto.subtle.sign('HMAC',macKey,authenticatedSafe));if(!bytesEqual(expectedMac,actualMac))throw new Error('MAC không khớp: mật khẩu sai hoặc tệp P12 đã bị thay đổi.');
+  const safeRoot=readASN1(authenticatedSafe,0);if(safeRoot.tag!==0x30||safeRoot.end!==authenticatedSafe.length)throw new Error('AuthenticatedSafe không hợp lệ.');let certDer=null,encryptedKeyInfo=null;
+  for(const ci of asn1Children(safeRoot)){const safeBytes=derContentInfoData(ci);const safe=readASN1(safeBytes,0);if(safe.tag!==0x30)continue;for(const bag of asn1Children(safe)){const b=asn1Children(bag);if(b.length<2)continue;const bagOid=decodeOID(b[0]);if(b[1].tag!==0xa0)continue;const value=readASN1(b[1].content,0);if(bagOid===OID.certBag&&value.tag===0x30){const cv=asn1Children(value);if(cv.length>=2&&decodeOID(cv[0])===OID.x509Certificate&&cv[1].tag===0xa0){const oct=readASN1(cv[1].content,0);if(oct.tag===0x04&&!certDer)certDer=oct.content}}
+      if(bagOid===OID.pkcs8ShroudedKeyBag&&value.tag===0x30&&!encryptedKeyInfo)encryptedKeyInfo=value.raw;
+    }}
+  if(!certDer||!encryptedKeyInfo)throw new Error('P12 cần có một chứng chỉ X.509 và khóa riêng được mã hóa dạng PBES2.');
+  const eki=asn1Children(readASN1(encryptedKeyInfo,0));if(eki.length!==2)throw new Error('EncryptedPrivateKeyInfo không hợp lệ.');const pbes=asn1Children(eki[0]);if(decodeOID(pbes[0])!==OID.pbes2)throw new Error('Kiểu mã hóa khóa riêng chưa hỗ trợ; cần PBES2/PBKDF2/AES-256-CBC.');const pbesParams=asn1Children(pbes[1]);const kdf=asn1Children(pbesParams[0]),cipher=asn1Children(pbesParams[1]);if(decodeOID(kdf[0])!==OID.pbkdf2||decodeOID(cipher[0])!==OID.aes256Cbc)throw new Error('Thuật toán P12 chưa hỗ trợ; cần PBKDF2 + AES-256-CBC.');const kp=asn1Children(kdf[1]);if(kp[0].tag!==0x04)throw new Error('PBKDF2 salt không hợp lệ.');const keySalt=kp[0].content,keyIterations=derIntNumber(kp[1]);let keyLength=kp[2]&&kp[2].tag===0x02?derIntNumber(kp[2]):32;if(keyIterations<1||keyIterations>2000000||keyLength!==32)throw new Error('Thông số PBKDF2 nằm ngoài dải được hỗ trợ.');const iv=cipher[1].content;const material=await crypto.subtle.importKey('raw',te.encode(password),'PBKDF2',false,['deriveKey']);const aesKey=await crypto.subtle.deriveKey({name:'PBKDF2',salt:keySalt,iterations:keyIterations,hash:'SHA-256'},material,{name:'AES-CBC',length:256},false,['decrypt']);let pkcs8;try{pkcs8=new Uint8Array(await crypto.subtle.decrypt({name:'AES-CBC',iv},aesKey,eki[1].content))}catch(e){throw new Error('Không giải mã được khóa riêng trong P12. Kiểm tra mật khẩu và cấu trúc tệp.')}
+  const cert=parseCertificateDer(certDer);if(cert.publicKeyAlgorithmOid!==OID.rsaEncryption||cert.signatureAlgorithmOid!==OID.sha256WithRSA)throw new Error('Bản này hiện hỗ trợ identity RSA 2048+ với chứng chỉ SHA-256/RSA.');
+  const privateKey=await crypto.subtle.importKey('pkcs8',pkcs8,{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['sign']);
+  const challenge=randomBytes(32);const proof=new Uint8Array(await crypto.subtle.sign({name:'RSASSA-PKCS1-v1_5'},privateKey,challenge));const publicKey=await crypto.subtle.importKey('spki',cert.spki,{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']);const keyMatches=await crypto.subtle.verify({name:'RSASSA-PKCS1-v1_5'},publicKey,proof,challenge);if(!keyMatches)throw new Error('Khóa riêng đã giải mã không khớp public key trong chứng chỉ P12.');
+  return{cert,privateKey,fingerprint:await certificateFingerprint(cert.der),subject:Object.entries(cert.subjectFields).map(([k,v])=>k+'='+v.join(', ')).join(', ')||'Không có Subject'};
+}
+
+/* ---------- Ký & xác minh CMS SignedData cho .mobileconfig (giống định dạng Apple Configurator) ---------- */
+function compareBytes(a,b){const n=Math.min(a.length,b.length);for(let i=0;i<n;i++)if(a[i]!==b[i])return a[i]-b[i];return a.length-b.length}
+async function signMobileconfigCMS(plistBytes,identity){
+  const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',plistBytes));
+  const attrs=[seq(oid(CMS_OID.contentType),pset(oid(OID.data))),seq(oid(CMS_OID.messageDigest),pset(octet(digest)))].sort(compareBytes);
+  const signedAttrsSet=pset(...attrs);const signedAttrsImplicit=tlv(0xa0,concatBytes(...attrs));
+  const signature=new Uint8Array(await crypto.subtle.sign({name:'RSASSA-PKCS1-v1_5'},identity.privateKey,signedAttrsSet));
+  const sid=certificateIssuerSerial(identity.cert);
+  const signerInfo=seq(integer(1),seq(sid.issuerRaw,sid.serialRaw),algId(OID.sha256,nullDer()),signedAttrsImplicit,algId(OID.rsaEncryption,nullDer()),octet(signature));
+  const encapContentInfo=seq(oid(OID.data),explicitTag(0,octet(plistBytes)));
+  const signedData=seq(integer(1),pset(algId(OID.sha256,nullDer())),encapContentInfo,tlv(0xa0,identity.cert.der),pset(signerInfo));
+  const cms=seq(oid(CMS_OID.signedData),explicitTag(0,signedData));
+  const check=await verifyMobileconfigCMS(cms);
+  if(!check.valid)throw new Error('CMS đã tạo nhưng bước tự xác minh thất bại: '+check.message);
+  return{cms,check};
+}
+async function verifyMobileconfigCMS(bytes){
+  const ci=readASN1(bytes,0);if(ci.tag!==0x30||ci.end!==bytes.length)throw new Error('CMS ContentInfo không hợp lệ.');const cip=asn1Children(ci);if(cip.length<2||decodeOID(cip[0])!==CMS_OID.signedData||cip[1].tag!==0xa0)throw new Error('Tệp không phải CMS SignedData (không phải mobileconfig đã ký).');
+  const sd=readASN1(cip[1].content,0);const sc=asn1Children(sd);if(sc.length<4)throw new Error('SignedData không đầy đủ.');
+  const eci=asn1Children(sc[2]);if(decodeOID(eci[0])!==OID.data||eci[1]?.tag!==0xa0)throw new Error('CMS eContent không phải data.');
+  const contentNode=readASN1(eci[1].content,0);if(contentNode.tag!==0x04)throw new Error('CMS eContent không phải OCTET STRING.');const content=contentNode.content;
+  const certNode=sc.find(x=>x.tag===0xa0);if(!certNode)throw new Error('CMS không nhúng chứng chỉ ký.');const cert=parseCertificateDer(readASN1(certNode.content,0).raw);
+  const signerSet=sc[sc.length-1];if(signerSet.tag!==0x31)throw new Error('CMS SignerInfos không hợp lệ.');const signer=asn1Children(signerSet)[0];if(!signer)throw new Error('CMS không có SignerInfo.');
+  const si=asn1Children(signer);let j=0;j++;const sidNode=si[j++];j++;const attrsNode=si[j++];const sigAlg=asn1Children(si[j++]);const signature=si[j++].content;
+  if(attrsNode.tag!==0xa0)throw new Error('CMS thiếu signed attributes bắt buộc.');if(decodeOID(sigAlg[0])!==OID.rsaEncryption)throw new Error('Thuật toán ký CMS chưa hỗ trợ.');
+  const attrs=asn1Children(attrsNode);let md=null,ct=null;
+  for(const a of attrs){const ap=asn1Children(a);if(ap.length<2)continue;const id=decodeOID(ap[0]),vals=asn1Children(ap[1]);if(id===CMS_OID.messageDigest&&vals[0]?.tag===0x04)md=vals[0].content;if(id===CMS_OID.contentType&&vals[0]?.tag===0x06)ct=decodeOID(vals[0])}
+  if(ct!==OID.data)throw new Error('CMS contentType attribute không khớp.');
+  const actualDigest=new Uint8Array(await crypto.subtle.digest('SHA-256',content));if(!md||!bytesEqual(md,actualDigest))return{valid:false,message:'messageDigest không khớp nội dung plist.'};
+  const sid=asn1Children(sidNode);const certSid=certificateIssuerSerial(cert);if(sid.length!==2||!bytesEqual(sid[0].raw,certSid.issuerRaw)||!bytesEqual(sid[1].raw,certSid.serialRaw))return{valid:false,message:'SignerIdentifier không khớp chứng chỉ nhúng.'};
+  const pub=await crypto.subtle.importKey('spki',cert.spki,{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']);const valid=await crypto.subtle.verify({name:'RSASSA-PKCS1-v1_5'},pub,signature,tlv(0x31,attrsNode.content));
+  return{valid,message:valid?'Chữ ký CMS hợp lệ; messageDigest khớp nội dung plist.':'Chữ ký CMS không khớp signed attributes.',content,certificate:cert};
+}
+
+window.CERT={createX509,createP12,parseCertificateDer,parseCertFileBytes,verifyCertificateSignature,certificateFingerprint,makeRootMobileConfig,verifyP12AndExtractIdentity,signMobileconfigCMS,verifyMobileconfigCMS,pem,hexBytes};
+})();
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s);
+const P=window.PL;
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const svgChev='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>';
+const svgX='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+const svgPlus='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><path d="M12 5v14M5 12h14"/></svg>';
+const svgGrip='<svg viewBox="0 0 24 24" fill="currentColor" style="width:13px;height:13px"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
+
+/* ---------- kiểu mục ---------- */
+const TYPES=[['string','Chuỗi'],['number','Số'],['bool','Đúng/Sai'],['date','Ngày giờ'],['data','Dữ liệu (data)'],['array','Mảng (Array)'],['dict','Từ điển (Dict)']];
+function kindOf(n){
+  if(n.t==='dict')return'dict';if(n.t==='array')return'array';if(n.t==='data')return'data';
+  if(n.t==='date')return'date';if(n.t===true||n.t===false||typeof n.v==='boolean')return'bool';
+  if(n.t==='int'||n.t==='real')return'number';return'string';
+}
+function defaultNode(kind){
+  switch(kind){
+    case'dict':return P.N('dict',[]);
+    case'array':return P.N('array',[]);
+    case'bool':return P.N('bool',false);
+    case'number':return P.N('int',0);
+    case'date':return P.N('date',new Date());
+    case'data':return P.N('data',new Uint8Array(0));
+    default:return P.N('string','');
+  }
+}
+// chuyển một node sang kiểu khác, cố giữ lại giá trị cũ nếu hợp lý
+function convert(n,kind){
+  const cur=kindOf(n);
+  if(cur===kind)return n;
+  if(kind==='dict'||kind==='array')return defaultNode(kind);
+  let v='';
+  try{
+    if(cur==='string')v=n.v;
+    else if(cur==='number')v=String(n.v);
+    else if(cur==='bool')v=n.v?'true':'false';
+    else if(cur==='date')v=n.v.toISOString();
+    else if(cur==='data')v=P.b64(n.v);
+  }catch(e){}
+  if(kind==='string')return P.N('string',v);
+  if(kind==='bool')return P.N('bool',cur==='string'?/^(1|true|yes)$/i.test(v):!!n.v);
+  if(kind==='number'){const f=parseFloat(v);return P.N(Number.isInteger(f)?'int':'real',Number.isFinite(f)?f:0)}
+  if(kind==='date'){const d=new Date(v);return P.N('date',isNaN(d)?new Date():d)}
+  if(kind==='data'){try{return P.N('data',P.unb64(v))}catch(e){return P.N('data',new Uint8Array(0))}}
+  return defaultNode(kind);
+}
+function dateLocal(d){const p=x=>String(x).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())}
+
+/* ---------- state ---------- */
+const S={root:null,dirty:false,srcFormat:'xml',drag:null,heavy:false};
+function setStatus(t,cls){const e=$('#status');e.textContent=t||'';e.className=cls||''}
+function setInfo(chips){$('#info').innerHTML=chips.map(c=>'<span class="chip '+(c[1]||'')+'">'+esc(c[0])+'</span>').join('')}
+
+// uoc luong "do nang" cua 1 cay: dem so node va tong byte cua cac truong data,
+// de quyet dinh tat tu dong dong bo XML/that bai an toan voi file rat lon (vd >=10MB) ma khong phai doi
+// tung thao tac di quet lai toan bo cay (chi quet 1 lan khi mo/tao file, khong lam o moi lan sua).
+function estimateWeight(root){
+  let nodes=0,dataBytes=0;
+  (function walk(n){
+    nodes++;
+    if(n.t==='dict'){for(const e of n.v)walk(e[1])}
+    else if(n.t==='array'){for(const c of n.v)walk(c)}
+    else if(n.t==='data'){dataBytes+=n.v.length}
+  })(root);
+  return{nodes,dataBytes};
+}
+function applyHeavyFlag(fileSizeBytes){
+  const w=estimateWeight(S.root);
+  S.heavy=w.nodes>3000||w.dataBytes>300*1024||(fileSizeBytes||0)>2*1024*1024;
+  $('#bRefreshXml').style.display=S.heavy?'':'none';
+  $('#xmlHeavyHint').style.display=S.heavy?'':'none';
+}
+
+function show(hasTree){
+  $('#editorCard').style.display=hasTree?'':'none';
+  $('#xmlCard').style.display=hasTree?'':'none';
+  $('#outCard').style.display=hasTree?'':'none';
+  $('#certCard').style.display=hasTree?'':'none';
+  if(hasTree){renderTree();if(S.heavy)showXmlPlaceholder();else scheduleSyncXml(0);scheduleAutosave(400)}   // doi 1 vong ve sau de cay hien ra truoc, khong cho file nang lam khung hinh dau tien bi dung
+}
+function showXmlPlaceholder(){$('#xml').value='(File khá nặng — bấm "Cập nhật mã XML" ở trên để xem bản mới nhất. Việc xuất file ở mục ③ không phụ thuộc ô này.)'}
+function syncXml(force){
+  if(S.heavy&&!force){showXmlPlaceholder();return}
+  try{$('#xml').value=P.xmlWrite(S.root)}catch(e){$('#xml').value='(không xuất được: '+e.message+')'}
+}
+let xmlTimer=null;
+function scheduleSyncXml(ms){clearTimeout(xmlTimer);xmlTimer=setTimeout(()=>syncXml(false),ms===undefined?300:ms)}
+// thay doi lam doi CAU TRUC cay (them/xoa/doi kieu/keo tha): phai ve lai cay
+function markDirty(){S.dirty=true;renderTree();if(S.heavy)showXmlPlaceholder();else scheduleSyncXml();scheduleAutosave()}
+// sua GIA TRI 1 o la (chuoi/so/bool/ngay/data/doi ten key): khong doi so luong muc hay hien thi noi khac,
+// nen bo qua ve lai toan bo cay (vd rat cham voi file co hang chuc nghin muc) — tru khi dang loc tim kiem,
+// luc do phai ve lai de an/hien dung theo tu khoa moi.
+function touchDirty(){S.dirty=true;if(searchQ)renderTree();else if(!S.heavy)scheduleSyncXml();scheduleAutosave()}
+
+/* ---------- tự lưu phiên làm việc vào IndexedDB của trình duyệt, để gợi ý tiếp tục khi quay lại ----------
+   Chỉ lưu TRÊN MÁY của người dùng (origin riêng của trang), không gửi đi đâu cả. Dùng bplist (nhị phân,
+   gọn hơn XML) và lưu trễ (debounce) — file càng nặng thì càng giãn thời gian lưu để không làm giật lag. */
+const AUTOSAVE_DB='plistEditorDB',AUTOSAVE_STORE='sessions',AUTOSAVE_KEY='autosave';
+function openAutosaveDB(){
+  return new Promise((resolve,reject)=>{
+    if(!window.indexedDB){reject(new Error('IndexedDB không khả dụng'));return}
+    const req=indexedDB.open(AUTOSAVE_DB,1);
+    req.onupgradeneeded=()=>{req.result.createObjectStore(AUTOSAVE_STORE)};
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error);
+  });
+}
+async function autosaveGet(){
+  const db=await openAutosaveDB();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction(AUTOSAVE_STORE,'readonly'),r=tx.objectStore(AUTOSAVE_STORE).get(AUTOSAVE_KEY);
+    r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);
+  });
+}
+async function autosavePut(val){
+  const db=await openAutosaveDB();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction(AUTOSAVE_STORE,'readwrite');tx.objectStore(AUTOSAVE_STORE).put(val,AUTOSAVE_KEY);
+    tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);
+  });
+}
+async function autosaveClear(){
+  const db=await openAutosaveDB();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction(AUTOSAVE_STORE,'readwrite');tx.objectStore(AUTOSAVE_STORE).delete(AUTOSAVE_KEY);
+    tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);
+  });
+}
+let autosaveTimer=null;
+function scheduleAutosave(ms){
+  clearTimeout(autosaveTimer);
+  autosaveTimer=setTimeout(doAutosave,ms===undefined?(S.heavy?6000:1500):ms);
+}
+async function doAutosave(){
+  if(!S.root)return;
+  try{
+    const bytes=P.bplistWrite(S.root);
+    await autosavePut({bytes,outName:($('#outName').value||'').trim(),savedAt:Date.now()});
+  }catch(e){/* tu luu la tien ich phu — loi (vd het dung luong, che do an danh) khong duoc lam gian doan viec sua file */}
+}
+
+/* ---------- undo/redo ----------
+   Dùng command pattern (lưu thao tác ngược lại), KHÔNG clone toàn bộ cây mỗi lần sửa — để
+   không làm chậm lại với file nặng (giữ đúng mục tiêu hiệu năng đã tối ưu ở phần trên). */
+const History=(()=>{
+  const undoStack=[],redoStack=[];const MAX=300;
+  function push(cmd){undoStack.push(cmd);if(undoStack.length>MAX)undoStack.shift();redoStack.length=0;updateUI()}
+  function after(){S.dirty=true;renderTree();if(S.heavy)showXmlPlaceholder();else scheduleSyncXml()}
+  function doUndo(){if(!undoStack.length)return;const cmd=undoStack.pop();cmd.undo();redoStack.push(cmd);after();updateUI()}
+  function doRedo(){if(!redoStack.length)return;const cmd=redoStack.pop();cmd.redo();undoStack.push(cmd);after();updateUI()}
+  function clear(){undoStack.length=0;redoStack.length=0;updateUI()}
+  function updateUI(){const bu=$('#bUndo'),br=$('#bRedo');if(bu)bu.disabled=!undoStack.length;if(br)br.disabled=!redoStack.length}
+  return{push,undo:doUndo,redo:doRedo,clear,updateUI};
+})();
+
+/* ---------- render cây ---------- */
+let searchQ='';
+function matches(n,key){
+  if(typeof key==='string'&&key.toLowerCase().includes(searchQ))return true;
+  const k=kindOf(n);
+  if(k==='string'&&String(n.v).toLowerCase().includes(searchQ))return true;
+  if(k==='number'&&String(n.v).toLowerCase().includes(searchQ))return true;
+  return false;
+}
+// Tap cac node "ban than hoac co con chau khop tu khoa". Truoc day ham nay duoc goi lai tu dau cho
+// MOI node trong luc ve cay (de quy het toan cay o moi node) -> O(n^2), rat giat voi file hang chuc
+// nghin muc. Gio chi duyet 1 lan tu duoi len (O(n)) truoc khi ve, renderNode chi tra Set.has() (O(1)).
+function buildMatchSet(node,key,set){
+  let self=matches(node,key);
+  // QUAN TRONG: phai co dau { } quanh moi nhanh — else-if dang can cho nham vao if() BEN TRONG vong for
+  // (dangling-else) neu viet 1 dong, khien nhanh 'array' khong bao gio chay khi node la dict o nhanh truoc.
+  if(node.t==='dict'){
+    for(const[k,c]of node.v){if(buildMatchSet(c,k,set))self=true}
+  }else if(node.t==='array'){
+    for(const c of node.v){if(buildMatchSet(c,'',set))self=true}
+  }
+  if(self)set.add(node);
+  return self;
+}
+let matchSet=null;
+const openSet=new WeakSet();
+const dataExpanded=new WeakSet();
+const DATA_INLINE_LIMIT=4096;      // byte: duoi nguong nay van hien base64 ngay, tren nguong chi hien kich thuoc
+const PAGE=200;                    // so phan tu hien moi lan trong 1 mang/dict rat lon
+const pageSize=new WeakMap();      // node container -> so phan tu dang hien (de "Hien them")
+function hl(s){
+  if(!searchQ)return esc(s);
+  const str=String(s);const i=str.toLowerCase().indexOf(searchQ);
+  if(i<0)return esc(str);
+  return esc(str.slice(0,i))+'<mark>'+esc(str.slice(i,i+searchQ.length))+'</mark>'+esc(str.slice(i+searchQ.length));
+}
+function renderTree(){
+  if(searchQ){matchSet=new Set();buildMatchSet(S.root,null,matchSet)}else{matchSet=null}
+  const box=$('#tree');
+  const frag=document.createDocumentFragment();
+  frag.appendChild(renderNode(S.root,null,null,0,'Gốc'));
+  box.innerHTML='';box.appendChild(frag);
+  $('#treeHint').textContent='Tổng '+P.count(S.root)+' mục · kéo ô ⠿ để sắp xếp trong cùng một mảng/dict';
+}
+// parent: node cha (dict/array) chứa 'node' này, hoặc null nếu là gốc. key: tên key (dict) hoặc null (array/gốc).
+function renderNode(node,parent,key,depth,label){
+  const kind=kindOf(node);
+  const wrap=document.createElement('div');wrap.className='node';
+  const row=document.createElement('div');row.className='nrow';row.style.paddingLeft=(10+depth*2)+'px';
+  const isContainer=kind==='dict'||kind==='array';
+  const isRoot=parent===null;
+
+  let grip='';
+  if(!isRoot)grip='<span class="handle" draggable="true" title="Kéo để đổi vị trí">'+svgGrip+'</span>';
+  row.insertAdjacentHTML('beforeend',grip);
+
+  const tgl=document.createElement('span');
+  tgl.className='toggle'+(isContainer?'':' leaf')+(isContainer&&openSet.has(node)?' open':'');
+  tgl.innerHTML=svgChev;
+  if(isContainer)tgl.addEventListener('click',()=>{if(openSet.has(node))openSet.delete(node);else openSet.add(node);renderTree()});
+  row.appendChild(tgl);
+
+  if(parent&&parent.t==='dict'){
+    const kd=document.createElement('div');kd.className='kkey';
+    const ki=document.createElement('input');ki.type='text';ki.value=key;ki.spellcheck=false;ki.autocapitalize='off';ki.autocorrect='off';
+    ki.addEventListener('change',()=>{
+      const nk=ki.value;
+      if(!nk){setStatus('Tên key không được để trống','err');ki.value=key;return}
+      if(nk!==key&&parent.v.some(([k])=>k===nk)){setStatus('Đã có key "'+nk+'" trong dict này','err');ki.value=key;return}
+      const idx=parent.v.findIndex(e=>e[1]===node);const oldKey=parent.v[idx][0];parent.v[idx][0]=nk;
+      History.push({undo:()=>{parent.v[idx][0]=oldKey},redo:()=>{parent.v[idx][0]=nk}});
+      touchDirty();
+    });
+    kd.appendChild(ki);row.appendChild(kd);
+  }else if(parent&&parent.t==='array'){
+    const kd=document.createElement('div');kd.className='kidx';kd.textContent='['+key+']';row.appendChild(kd);
+  }else{
+    const kd=document.createElement('div');kd.className='kkey';kd.style.color='var(--txt3)';kd.style.fontSize='12.5px';kd.textContent=label;row.appendChild(kd);
+  }
+
+  const td=document.createElement('div');td.className='ktype';
+  const sel=document.createElement('select');
+  TYPES.forEach(([v,l])=>{const o=document.createElement('option');o.value=v;o.textContent=l;if(v===kind)o.selected=true;sel.appendChild(o)});
+  sel.addEventListener('change',()=>{
+    const nn=convert(node,sel.value);const old=node;
+    if(parent){
+      if(parent.t==='dict'){const idx=parent.v.findIndex(e=>e[1]===node);parent.v[idx][1]=nn;History.push({undo:()=>{parent.v[idx][1]=old},redo:()=>{parent.v[idx][1]=nn}})}
+      else{const idx=parent.v.indexOf(node);parent.v[idx]=nn;History.push({undo:()=>{parent.v[idx]=old},redo:()=>{parent.v[idx]=nn}})}
+    }else{S.root=nn;History.push({undo:()=>{S.root=old},redo:()=>{S.root=nn}})}
+    if(nn.t==='dict'||nn.t==='array')openSet.add(nn);
+    markDirty();
+  });
+  td.appendChild(sel);row.appendChild(td);
+
+  const vd=document.createElement('div');vd.className='kval';
+  if(kind==='dict'){vd.innerHTML='<span class="ro">'+node.v.length+' mục</span>'}
+  else if(kind==='array'){vd.innerHTML='<span class="ro">'+node.v.length+' phần tử</span>'}
+  else if(kind==='bool'){
+    const s=document.createElement('select');[['true','Đúng (true)'],['false','Sai (false)']].forEach(([v,l])=>{const o=document.createElement('option');o.value=v;o.textContent=l;if((v==='true')===!!node.v)o.selected=true;s.appendChild(o)});
+    s.addEventListener('change',()=>{const old=node.v;const nv=s.value==='true';node.v=nv;History.push({undo:()=>{node.v=old},redo:()=>{node.v=nv}});touchDirty()});vd.appendChild(s);
+  }else if(kind==='number'){
+    const inp=document.createElement('input');inp.type='text';inp.inputMode='decimal';inp.value=String(node.v);
+    inp.addEventListener('change',()=>{
+      const s=inp.value.trim();if(!/^-?\d+(\.\d+)?$/.test(s)){setStatus('Giá trị số không hợp lệ: '+s,'err');inp.value=String(node.v);return}
+      const oldT=node.t,oldV=node.v;
+      node.t=s.includes('.')?'real':'int';node.v=s.includes('.')?parseFloat(s):(Math.abs(+s)>Number.MAX_SAFE_INTEGER?BigInt(s):parseInt(s,10));
+      const newT=node.t,newV=node.v;
+      History.push({undo:()=>{node.t=oldT;node.v=oldV},redo:()=>{node.t=newT;node.v=newV}});
+      touchDirty();
+    });
+    vd.appendChild(inp);
+  }else if(kind==='date'){
+    const inp=document.createElement('input');inp.type='datetime-local';inp.step='1';inp.value=dateLocal(node.v);
+    inp.addEventListener('change',()=>{const d=new Date(inp.value);if(isNaN(d)){setStatus('Ngày giờ không hợp lệ','err');return}const old=node.v;node.v=d;History.push({undo:()=>{node.v=old},redo:()=>{node.v=d}});touchDirty()});
+    vd.appendChild(inp);
+  }else if(kind==='data'){
+    // du lieu nho: hien o sua base64 ngay. du lieu lon: chi hien kich thuoc, ma hoa base64 (ton CPU + bo nho) khi nguoi dung thuc su bam xem/sua
+    const big=node.v.length>DATA_INLINE_LIMIT;
+    if(big&&!dataExpanded.has(node)){
+      const sz=document.createElement('span');sz.className='ro';sz.textContent=node.v.length.toLocaleString('vi-VN')+' byte dữ liệu';vd.appendChild(sz);
+      const bt=document.createElement('button');bt.className='sm';bt.textContent='Xem/sửa base64';bt.style.flex='none';
+      bt.addEventListener('click',()=>{dataExpanded.add(node);renderTree()});
+      vd.appendChild(bt);
+    }else{
+      const inp=document.createElement('input');inp.type='text';inp.spellcheck=false;inp.placeholder='base64…';inp.value=P.b64(node.v);
+      inp.addEventListener('change',()=>{const old=node.v;let nv;try{nv=P.unb64(inp.value)}catch(e){setStatus('Base64 không hợp lệ','err');inp.value=P.b64(node.v);return}node.v=nv;History.push({undo:()=>{node.v=old},redo:()=>{node.v=nv}});touchDirty()});
+      vd.appendChild(inp);
+      const sz=document.createElement('span');sz.className='ro';sz.style.marginLeft='8px';sz.textContent=node.v.length+' B';vd.appendChild(sz);
+      if(big){const bt=document.createElement('button');bt.className='sm';bt.textContent='Thu gọn';bt.style.flex='none';bt.addEventListener('click',()=>{dataExpanded.delete(node);renderTree()});vd.appendChild(bt)}
+    }
+  }else{
+    const inp=document.createElement('input');inp.type='text';inp.spellcheck=false;inp.value=node.v;
+    inp.addEventListener('change',()=>{const old=node.v;const nv=inp.value;node.v=nv;History.push({undo:()=>{node.v=old},redo:()=>{node.v=nv}});touchDirty()});
+    vd.appendChild(inp);
+  }
+  vd.style.display='flex';vd.style.alignItems='center';vd.style.gap='4px';
+  row.appendChild(vd);
+
+  const act=document.createElement('div');act.className='kactions';
+  if(isContainer){
+    const add=document.createElement('button');add.className='icon sm';add.title='Thêm mục con';add.innerHTML=svgPlus;
+    add.addEventListener('click',()=>{openSet.add(node);addChild(node)});act.appendChild(add);
+  }
+  if(!isRoot){
+    const del=document.createElement('button');del.className='icon sm danger';del.title='Xoá mục này';del.innerHTML=svgX;
+    del.addEventListener('click',()=>{
+      const arr=parent.v;let idx,removed;
+      if(parent.t==='dict'){idx=arr.findIndex(e=>e[1]===node);removed=arr[idx];arr.splice(idx,1)}
+      else{idx=arr.indexOf(node);removed=arr[idx];arr.splice(idx,1)}
+      History.push({undo:()=>{arr.splice(idx,0,removed)},redo:()=>{const i=arr.indexOf(removed);if(i>=0)arr.splice(i,1)}});
+      markDirty();
+    });
+    act.appendChild(del);
+  }
+  row.appendChild(act);
+
+  // keo tha sap xep (chi trong cung mot dict/array)
+  if(!isRoot){
+    const handle=row.querySelector('.handle');
+    if(handle){
+      handle.addEventListener('dragstart',e=>{S.drag={parent,node};row.classList.add('drag');e.dataTransfer.effectAllowed='move'});
+      handle.addEventListener('dragend',()=>{row.classList.remove('drag');box_clearOver()});
+    }
+    row.addEventListener('dragover',e=>{if(S.drag&&S.drag.parent===parent){e.preventDefault();row.classList.add('over')}});
+    row.addEventListener('dragleave',()=>row.classList.remove('over'));
+    row.addEventListener('drop',e=>{
+      e.preventDefault();row.classList.remove('over');
+      if(!S.drag||S.drag.parent!==parent||S.drag.node===node)return;
+      const arr=parent.v;
+      const from=parent.t==='dict'?arr.findIndex(x=>x[1]===S.drag.node):arr.indexOf(S.drag.node);
+      const to=parent.t==='dict'?arr.findIndex(x=>x[1]===node):arr.indexOf(node);
+      if(from<0||to<0)return;
+      const [item]=arr.splice(from,1);arr.splice(to,0,item);
+      History.push({undo:()=>{const cur=arr.indexOf(item);arr.splice(cur,1);arr.splice(from,0,item)},redo:()=>{const cur=arr.indexOf(item);arr.splice(cur,1);arr.splice(to,0,item)}});
+      S.drag=null;markDirty();
+    });
+  }
+  function box_clearOver(){document.querySelectorAll('.nrow.over').forEach(x=>x.classList.remove('over'))}
+
+  wrap.appendChild(row);
+
+  // Khi dang tim kiem: chi node "ban than hoac co con chau khop" moi duoc ve (matchSet tinh 1 lan, O(1) tra cuu).
+  // Khac voi truoc day (ve roi moi an), gio nhung muc KHONG khop se khong bao gio duoc dung DOM, do la phan
+  // chinh giup tim kiem khong bi giat tren file co rat nhieu muc.
+  const isMatch=searchQ?matchSet.has(node):true;
+  if(searchQ&&!isMatch){wrap.style.display='none';return wrap}
+  if(isContainer&&(openSet.has(node)||searchQ)){
+    const kids=document.createElement('div');kids.className='kids';
+    const entries=node.t==='dict'?node.v.map(([k,c])=>({k,c})):node.v.map((c,i)=>({k:i,c}));
+    const visible=searchQ?entries.filter(e=>matchSet.has(e.c)):entries;
+    let slice=visible,moreCount=0;
+    if(!searchQ&&visible.length>PAGE){
+      const shown=Math.min(pageSize.get(node)||PAGE,visible.length);
+      slice=visible.slice(0,shown);moreCount=visible.length-shown;
+    }
+    if(!entries.length){
+      kids.innerHTML=node.t==='dict'?'<div class="ghost">Dict rỗng — bấm ✚ ở trên để thêm mục</div>':'<div class="ghost">Array rỗng — bấm ✚ ở trên để thêm phần tử</div>';
+    }else if(searchQ&&!visible.length){
+      kids.innerHTML='<div class="ghost">Không có mục con khớp tìm kiếm</div>';
+    }else{
+      const kidsFrag=document.createDocumentFragment();
+      slice.forEach(e=>kidsFrag.appendChild(renderNode(e.c,node,e.k,depth+1)));
+      kids.appendChild(kidsFrag);
+      if(moreCount>0){
+        const more=document.createElement('button');more.className='sm';more.style.margin='8px 0 8px 10px';
+        more.textContent='Hiện thêm (còn '+moreCount+' mục)';
+        more.addEventListener('click',()=>{pageSize.set(node,(pageSize.get(node)||PAGE)+PAGE);renderTree()});
+        kids.appendChild(more);
+      }
+    }
+    wrap.appendChild(kids);
+  }
+  return wrap;
+}
+
+function addChild(container){
+  let added;
+  if(container.t==='dict'){
+    let base='NewKey',n=1,name=base;
+    while(container.v.some(([k])=>k===name))name=base+(n++);
+    added=[name,P.N('string','')];
+    container.v.push(added);
+  }else{
+    added=P.N('string','');
+    container.v.push(added);
+  }
+  History.push({undo:()=>{const idx=container.v.indexOf(added);if(idx>=0)container.v.splice(idx,1)},redo:()=>{container.v.push(added)}});
+  bumpShown(container);
+  markDirty();
+}
+// mang/dict dang bi gioi han hien thi (phan trang) ma them 1 muc moi vao cuoi thi phai tang so luong
+// hien len tuong ung, khong thi muc moi them vao se "bien mat" cho den khi bam Hien them
+function bumpShown(container){
+  const cur=pageSize.get(container);
+  if(cur!==undefined&&cur<container.v.length)pageSize.set(container,cur+1);
+}
+
+/* ---------- mở file ---------- */
+async function loadBytes(bytes,name){
+  try{
+    const r=await P.openPlist(bytes);
+    S.root=r.tree;S.srcFormat=r.srcFormat;S.dirty=false;
+    openSet.add(S.root);
+    History.clear();
+    applyHeavyFlag(bytes.length);
+    setInfo([[name||'(dán)','acc'],[r.srcFormat==='bplist'?'Binary (bplist)':'XML plist',''],[P.count(S.root)+' mục','ok']]);
+    if(name){const base=name.replace(/\.[^.]+$/,'');$('#outName').value=base||'Info'}
+    show(true);setStatus('Đã mở file.','ok');
+  }catch(e){setStatus('Không mở được file: '+e.message,'err');setInfo([['Lỗi','err']])}
+}
+function onFile(f){
+  const rd=new FileReader();
+  rd.onload=()=>loadBytes(new Uint8Array(rd.result),f.name);
+  rd.onerror=()=>setStatus('Không đọc được file.','err');
+  rd.readAsArrayBuffer(f);
+}
+$('#file').addEventListener('change',e=>{if(e.target.files[0])onFile(e.target.files[0])});
+$('#drop').addEventListener('click',()=>$('#file').click());
+$('#drop').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')$('#file').click()});
+['dragover','dragenter'].forEach(ev=>$('#drop').addEventListener(ev,e=>{e.preventDefault();$('#drop').classList.add('over')}));
+['dragleave','drop'].forEach(ev=>$('#drop').addEventListener(ev,e=>{e.preventDefault();$('#drop').classList.remove('over')}));
+$('#drop').addEventListener('drop',e=>{const f=e.dataTransfer.files&&e.dataTransfer.files[0];if(f)onFile(f)});
+
+$('#bNew').addEventListener('click',()=>{
+  S.root=P.N('dict',[]);S.srcFormat='xml';S.dirty=false;openSet.add(S.root);
+  History.clear();
+  applyHeavyFlag(0);
+  setInfo([['Plist mới','acc'],['XML',''],['1 mục','ok']]);
+  $('#outName').value='Info';
+  show(true);setStatus('Đã tạo plist dict rỗng — bấm ✚ để thêm mục.','ok');
+});
+$('#bPasteXml').addEventListener('click',async()=>{
+  let text='';
+  try{text=await navigator.clipboard.readText()}catch(e){setStatus('Không đọc được clipboard (trình duyệt chặn). Dán tay vào ô Mã XML ở dưới rồi bấm Áp dụng XML.','warn');show(true);$('#xml').value='';return}
+  try{const tree=P.xmlParse(text);S.root=tree;S.srcFormat='xml';S.dirty=false;openSet.add(S.root);
+    History.clear();
+    applyHeavyFlag(text.length);
+    setInfo([['Dán từ clipboard','acc'],['XML',''],[P.count(S.root)+' mục','ok']]);
+    show(true);setStatus('Đã nạp XML từ clipboard.','ok');
+  }catch(e){setStatus('XML trong clipboard không hợp lệ: '+e.message,'err')}
+});
+$('#bApplyXml').addEventListener('click',()=>{
+  try{const tree=P.xmlParse($('#xml').value);S.root=tree;S.dirty=false;History.clear();applyHeavyFlag($('#xml').value.length);setStatus('Đã áp dụng XML, cây đã cập nhật.','ok');renderTree()}
+  catch(e){setStatus('XML không hợp lệ: '+e.message,'err')}
+});
+$('#bRefreshXml').addEventListener('click',()=>{
+  setStatus('Đang tạo mã XML…','warn');
+  setTimeout(()=>{syncXml(true);setStatus('Đã cập nhật mã XML.','ok')},10);
+});
+$('#bCopyXml').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText($('#xml').value);setStatus('Đã sao chép XML.','ok')}
+  catch(e){setStatus('Không sao chép được (trình duyệt chặn clipboard).','warn')}
+});
+let searchTimer=null;
+$('#search').addEventListener('input',()=>{
+  clearTimeout(searchTimer);
+  searchTimer=setTimeout(()=>{searchQ=$('#search').value.trim().toLowerCase();renderTree()},180);
+});
+
+/* ---------- xuất file ---------- */
+let fmt='xml';
+$('#fmtSeg').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  fmt=b.dataset.f;[...$('#fmtSeg').children].forEach(x=>x.classList.toggle('on',x===b));
+});
+$('#go').addEventListener('click',()=>{
+  if(!S.root){setStatus('Chưa có nội dung để xuất.','err');return}
+  const goBtn=$('#go');goBtn.disabled=true;
+  setStatus('Đang xuất file…','warn');
+  // doi 1 nhip de trinh duyet ve lai trang thai "Dang xuat" truoc khi chay ma hoa dong bo co the mat vai giay voi file rat nang
+  setTimeout(()=>{
+    try{
+      let bytes,ext;
+      if(fmt==='bplist'){bytes=P.bplistWrite(S.root);ext='plist'}
+      else{bytes=new TextEncoder().encode(P.xmlWrite(S.root));ext='plist'}
+      const name=($('#outName').value.trim()||'Info')+'.'+ext;
+      const blob=new Blob([bytes],{type:'application/octet-stream'});
+      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+      setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+      S.dirty=false;
+      setStatus('Đã xuất '+name+' ('+bytes.length+' byte, '+(fmt==='bplist'?'nhị phân':'XML')+').','ok');
+    }catch(e){setStatus('Không xuất được: '+e.message,'err')}
+    finally{goBtn.disabled=false}
+  },20);
+});
+
+/* ---------- giao diện ---------- */
+$('#theme').addEventListener('click',()=>{
+  const t=document.documentElement.dataset.theme==='light'?'dark':'light';
+  document.documentElement.dataset.theme=t;try{localStorage.setItem('pe-theme',t)}catch(e){}
+});
+
+/* ---------- mobileconfig nhanh: khung + payload mẫu ---------- */
+const TPL={
+  webclip:{label:'Web Clip',type:'com.apple.webClip.managed',name:'Web Clip',slug:'webclip',extra:()=>[
+    ['URL',P.N('string','https://example.com')],
+    ['Label',P.N('string','Trang web')],
+    ['IsRemovable',P.N('bool',true)],
+    ['FullScreen',P.N('bool',true)]
+  ]},
+  wifi:{label:'Wi-Fi',type:'com.apple.wifi.managed',name:'Wi-Fi',slug:'wifi',extra:()=>[
+    ['SSID_STR',P.N('string','TEN_WIFI')],
+    ['HIDDEN_NETWORK',P.N('bool',false)],
+    ['AutoJoin',P.N('bool',true)],
+    ['EncryptionType',P.N('string','WPA2')],
+    ['Password',P.N('string','CHANGE_ME')]
+  ]},
+  dns:{label:'DNS mã hoá',type:'com.apple.dnsSettings.managed',name:'DNS mã hoá',slug:'dns',extra:()=>[
+    ['DNSSettings',P.N('dict',[
+      ['DNSProtocol',P.N('string','HTTPS')],
+      ['ServerURL',P.N('string','https://dns.google/dns-query')],
+      ['ServerAddresses',P.N('array',[P.N('string','8.8.8.8'),P.N('string','8.8.4.4')])]
+    ])]
+  ]},
+  restrictions:{label:'Hạn chế thiết bị',type:'com.apple.applicationaccess',name:'Hạn chế thiết bị',slug:'restrictions',extra:()=>[
+    ['allowCamera',P.N('bool',true)],
+    ['allowScreenShot',P.N('bool',true)],
+    ['allowAppInstallation',P.N('bool',true)],
+    ['forceEncryptedBackup',P.N('bool',false)]
+  ]},
+  mail:{label:'Tài khoản Mail',type:'com.apple.mail.managed',name:'Mail',slug:'mail',extra:()=>[
+    ['EmailAccountDescription',P.N('string','Công ty')],
+    ['EmailAccountName',P.N('string','Tên hiển thị')],
+    ['EmailAccountType',P.N('string','EmailTypeIMAP')],
+    ['EmailAddress',P.N('string','ten@congty.com')],
+    ['IncomingMailServerAuthentication',P.N('string','EmailAuthPassword')],
+    ['IncomingMailServerHostName',P.N('string','imap.congty.com')],
+    ['IncomingMailServerPortNumber',P.N('int',993)],
+    ['IncomingMailServerUseSSL',P.N('bool',true)],
+    ['IncomingMailServerUsername',P.N('string','ten@congty.com')],
+    ['OutgoingPasswordSameAsIncomingPassword',P.N('bool',true)],
+    ['OutgoingMailServerAuthentication',P.N('string','EmailAuthPassword')],
+    ['OutgoingMailServerHostName',P.N('string','smtp.congty.com')],
+    ['OutgoingMailServerPortNumber',P.N('int',587)],
+    ['OutgoingMailServerUseSSL',P.N('bool',true)],
+    ['OutgoingMailServerUsername',P.N('string','ten@congty.com')]
+  ]}
+};
+function newMobileconfig(){
+  const root=P.N('dict',[
+    ['PayloadContent',P.N('array',[])],
+    ['PayloadDescription',P.N('string','')],
+    ['PayloadDisplayName',P.N('string','Hồ sơ mới')],
+    ['PayloadIdentifier',P.N('string','com.example.profile')],
+    ['PayloadOrganization',P.N('string','')],
+    ['PayloadRemovalDisallowed',P.N('bool',false)],
+    ['PayloadType',P.N('string','Configuration')],
+    ['PayloadUUID',P.N('string',P.newUuid())],
+    ['PayloadVersion',P.N('int',1)]
+  ]);
+  S.root=root;S.srcFormat='xml';S.dirty=false;openSet.add(root);
+  History.clear();
+  applyHeavyFlag(0);
+  setInfo([['Mobileconfig mới','acc'],['XML',''],[P.count(root)+' mục','ok']]);
+  $('#outName').value='profile';
+  show(true);
+  return root;
+}
+function rootIdentifier(){
+  if(S.root&&S.root.t==='dict'){const e=S.root.v.find(x=>x[0]==='PayloadIdentifier');if(e&&e[1].t==='string'&&e[1].v)return e[1].v}
+  return 'com.example.profile';
+}
+function ensurePayloadContent(){
+  if(!S.root)newMobileconfig();
+  if(S.root.t!=='dict'){setStatus('Gốc hiện tại không phải dict, không chèn được payload. Hãy "Tạo mobileconfig mới".','err');return null}
+  let e=S.root.v.find(x=>x[0]==='PayloadContent');
+  if(!e){e=['PayloadContent',P.N('array',[])];S.root.v.push(e)}
+  if(e[1].t!=='array'){setStatus('PayloadContent hiện không phải mảng, không chèn được payload.','err');return null}
+  return e[1];
+}
+function insertTemplate(kind){
+  const tpl=TPL[kind];if(!tpl){setStatus('Hãy chọn một mẫu.','warn');return}
+  const arr=ensurePayloadContent();if(!arr)return;
+  const ident=rootIdentifier()+'.'+tpl.slug+'.'+Math.random().toString(36).slice(2,6);
+  const dict=P.N('dict',[
+    ['PayloadDisplayName',P.N('string',tpl.name)],
+    ['PayloadIdentifier',P.N('string',ident)],
+    ['PayloadType',P.N('string',tpl.type)],
+    ['PayloadUUID',P.N('string',P.newUuid())],
+    ['PayloadVersion',P.N('int',1)],
+    ...tpl.extra()
+  ]);
+  arr.v.push(dict);
+  History.push({undo:()=>{const idx=arr.v.indexOf(dict);if(idx>=0)arr.v.splice(idx,1)},redo:()=>{arr.v.push(dict)}});
+  bumpShown(arr);openSet.add(arr);openSet.add(dict);
+  markDirty();
+  setStatus('Đã chèn payload "'+tpl.label+'". Hãy sửa các giá trị CHANGE_ME / placeholder trong cây bên dưới trước khi xuất.','ok');
+}
+$('#bNewMC').addEventListener('click',()=>{newMobileconfig();setStatus('Đã tạo khung mobileconfig — dùng "Chèn payload" để thêm nội dung.','ok')});
+$('#bTpl').addEventListener('click',()=>insertTemplate($('#tplSel').value));
+
+/* ---------- nút Hoàn tác/Làm lại + phím tắt + cảnh báo rời trang khi còn thay đổi chưa xuất ---------- */
+$('#bUndo').addEventListener('click',()=>History.undo());
+$('#bRedo').addEventListener('click',()=>History.redo());
+window.addEventListener('keydown',e=>{
+  if(!S.root)return;
+  const k=e.key.toLowerCase();
+  if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&k==='z'){e.preventDefault();History.undo()}
+  else if((e.ctrlKey||e.metaKey)&&(k==='y'||(e.shiftKey&&k==='z'))){e.preventDefault();History.redo()}
+});
+window.addEventListener('beforeunload',e=>{if(S.dirty){e.preventDefault();e.returnValue=''}});
+
+/* ---------- gợi ý tiếp tục phiên làm việc đã tự lưu (nếu có) khi mở lại trang ---------- */
+(async()=>{
+  let rec;
+  try{rec=await autosaveGet()}catch(e){return}
+  if(!rec||!rec.bytes||!rec.bytes.length)return;
+  const d=new Date(rec.savedAt||Date.now());
+  const p2=x=>String(x).padStart(2,'0');
+  const when=p2(d.getHours())+':'+p2(d.getMinutes())+' '+p2(d.getDate())+'/'+p2(d.getMonth()+1);
+  $('#resumeText').textContent=(rec.outName?'File: '+rec.outName+' · ':'')+'Tự lưu lúc '+when+' — chưa xuất ra file.';
+  $('#resumeBar').style.display='';
+  $('#bResume').addEventListener('click',async()=>{
+    try{
+      await loadBytes(rec.bytes instanceof Uint8Array?rec.bytes:new Uint8Array(rec.bytes),rec.outName);
+      $('#resumeBar').style.display='none';
+      setStatus('Đã khôi phục phiên làm việc đã tự lưu trước đó.','ok');
+    }catch(e){setStatus('Không khôi phục được phiên đã lưu: '+e.message,'err')}
+  },{once:true});
+  $('#bResumeDismiss').addEventListener('click',async()=>{
+    $('#resumeBar').style.display='none';
+    try{await autosaveClear()}catch(e){}
+  },{once:true});
+})();
+
+window.PEUI={loadBytes,get root(){return S.root},set root(v){S.root=v},renderTree,markDirty,convert,kindOf,addChild,newMobileconfig,insertTemplate};
+})();
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s);
+const C=window.CERT;
+function st(t,cls){const e=$('#certStatus');if(e){e.textContent=t||'';e.className=cls||''}}
+function fmtDate(d){const p=x=>String(x).padStart(2,'0');return d.getUTCFullYear()+'-'+p(d.getUTCMonth()+1)+'-'+p(d.getUTCDate())}
+function nameStr(fields){return Object.entries(fields||{}).map(([k,v])=>k+'='+v.join(', ')).join(', ')||'(không đọc được)'}
+async function importPrivateKey(pkcs8){return crypto.subtle.importKey('pkcs8',pkcs8,{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['sign'])}
+function downloadBytes(bytes,name,mime){
+  const blob=new Blob([bytes],{type:mime||'application/octet-stream'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+}
+
+/* state phiên hiện tại (không lưu lại khi tải lại trang — khoá riêng chỉ nằm trong bộ nhớ) */
+const issuerCandidates=[];          // các Root CA đã tạo trong phiên này: {label,certDer,pkcs8,parsedCert}
+let lastCert=null;                  // chứng chỉ vừa tạo gần nhất: {certDer,pkcs8,pem,serial,notBefore,notAfter,issuerCertDer,parsedCert,fingerprint,certType,cn}
+let signIdentity=null;              // {cert:parsedCert,privateKey} dùng để ký CMS
+
+$('#certToggle').addEventListener('click',()=>{
+  const body=$('#certBody');const open=body.style.display!=='none';
+  body.style.display=open?'none':'';
+  $('#certToggle').textContent=open?'Mở':'Đóng';
+});
+
+$('#certType').addEventListener('change',()=>{
+  const isLeaf=$('#certType').value==='leaf';
+  $('#certIssuerRow').style.display=isLeaf?'':'none';
+  if(isLeaf)refreshIssuerSelect();
+});
+function refreshIssuerSelect(){
+  const sel=$('#certIssuerSel');sel.innerHTML='';
+  if(!issuerCandidates.length){const o=document.createElement('option');o.textContent='— chưa có Root CA nào trong phiên này —';o.value='';sel.appendChild(o);return}
+  issuerCandidates.forEach((c,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=c.label;sel.appendChild(o)});
+}
+
+$('#bMakeCert').addEventListener('click',async()=>{
+  const cn=$('#certCN').value.trim();
+  if(!cn){st('Nhập Tên chung (CN) trước đã.','err');return}
+  const certType=$('#certType').value;
+  const days=Math.max(1,parseInt($('#certDays').value,10)||3650);
+  const organization=$('#certOrg').value.trim();
+  let issuerIdentity=null;
+  if(certType==='leaf'){
+    const idx=$('#certIssuerSel').value;
+    if(idx===''||!issuerCandidates[Number(idx)]){st('Chưa có Root CA để cấp chứng chỉ này. Hãy tạo 1 Root CA trước, hoặc chọn "Root CA (tự ký)".','err');return}
+    const c=issuerCandidates[Number(idx)];
+    issuerIdentity={cert:c.parsedCert,privateKey:await importPrivateKey(c.pkcs8)};
+  }
+  st('Đang tạo khoá RSA-2048 và ký chứng chỉ…','warn');
+  $('#bMakeCert').disabled=true;
+  try{
+    const cert=await C.createX509({cn,organization,certType,days},issuerIdentity);
+    const parsedCert=C.parseCertificateDer(cert.certDer);
+    const fingerprint=await C.certificateFingerprint(cert.certDer);
+    lastCert={...cert,parsedCert,fingerprint,certType,cn};
+    if(certType==='ca'){
+      issuerCandidates.push({label:cn+' ('+cert.serial.slice(0,8)+'…)',certDer:cert.certDer,pkcs8:cert.pkcs8,parsedCert});
+      if($('#certType').value==='leaf')refreshIssuerSelect();
+    }
+    signIdentity={cert:parsedCert,privateKey:await importPrivateKey(cert.pkcs8)};
+    $('#certResult').style.display='';
+    $('#certResultInfo').innerHTML=
+      '<b>'+(certType==='ca'?'Root CA':'Chứng chỉ ký')+'</b> · CN='+esc(cn)+(organization?' · O='+esc(organization):'')+
+      '<br>Serial: '+cert.serial+' · SHA-256: '+fingerprint.slice(0,32)+'…'+
+      '<br>Hiệu lực: '+fmtDate(cert.notBefore)+' → '+fmtDate(cert.notAfter)+
+      (issuerIdentity?'<br>Được cấp bởi: '+esc(nameStr(issuerIdentity.cert.subjectFields)):'');
+    $('#bDlRootProfile').style.display=certType==='ca'?'':'none';
+    $('#signIdentityInfo').textContent='Đang dùng: '+(certType==='ca'?'Root CA':'chứng chỉ')+' vừa tạo — CN='+cn+' · '+fingerprint.slice(0,16)+'…';
+    $('#bSignMc').disabled=false;
+    st('Đã tạo chứng chỉ thành công.','ok');
+  }catch(e){st('Không tạo được chứng chỉ: '+e.message,'err')}
+  finally{$('#bMakeCert').disabled=false}
+});
+
+$('#bDlCrt').addEventListener('click',()=>{
+  if(!lastCert){st('Chưa có chứng chỉ nào để tải.','err');return}
+  downloadBytes(new TextEncoder().encode(lastCert.pem),safeName(lastCert.cn)+'.pem','application/x-pem-file');
+  st('Đã tải chứng chỉ .pem.','ok');
+});
+$('#bDlRootProfile').addEventListener('click',async()=>{
+  if(!lastCert||lastCert.certType!=='ca'){st('Chỉ Root CA mới xuất được mobileconfig cài đặt.','err');return}
+  const blob=C.makeRootMobileConfig(lastCert.certDer,lastCert.cn);
+  const bytes=new Uint8Array(await blob.arrayBuffer());
+  downloadBytes(bytes,safeName(lastCert.cn)+'-root.mobileconfig','application/x-apple-aspen-config');
+  st('Đã tải mobileconfig cài Root CA — cài vào máy rồi vào Cài đặt > Cài đặt chung > VPN & Quản lý thiết bị để TỰ bấm "Tin cậy hoàn toàn" (iOS không tự tin cậy CA lạ).','ok');
+});
+$('#bDlP12').addEventListener('click',async()=>{
+  if(!lastCert){st('Chưa có chứng chỉ nào để tải.','err');return}
+  const pass=$('#certP12Pass').value;
+  if(!pass){st('Nhập mật khẩu để bảo vệ file .p12 trước.','err');return}
+  st('Đang đóng gói .p12…','warn');
+  try{
+    const der=await C.createP12(lastCert,pass);
+    downloadBytes(der,safeName(lastCert.cn)+'.p12','application/x-pkcs12');
+    st('Đã tải .p12 (nhớ mật khẩu để mở lại — không lưu ở đâu khác).','ok');
+  }catch(e){st('Không đóng gói được .p12: '+e.message,'err')}
+});
+
+$('#bUnlockP12').addEventListener('click',async()=>{
+  const f=$('#signP12File').files&&$('#signP12File').files[0];
+  const pass=$('#signP12Pass').value;
+  if(!f){st('Chọn 1 file .p12/.pfx trước.','err');return}
+  if(!pass){st('Nhập mật khẩu của file .p12.','err');return}
+  st('Đang mở khoá .p12…','warn');
+  try{
+    const bytes=new Uint8Array(await f.arrayBuffer());
+    const identity=await C.verifyP12AndExtractIdentity(bytes,pass);
+    signIdentity={cert:identity.cert,privateKey:identity.privateKey};
+    $('#signIdentityInfo').textContent='Đang dùng (từ P12): '+identity.subject+' · '+identity.fingerprint.slice(0,16)+'…';
+    $('#bSignMc').disabled=false;
+    st('Đã mở khoá P12 thành công.','ok');
+  }catch(e){st('Không mở khoá được P12: '+e.message,'err')}
+});
+
+$('#bSignMc').addEventListener('click',async()=>{
+  if(!signIdentity){st('Chưa có chứng chỉ để ký. Hãy tạo chứng chỉ ở trên hoặc mở khoá 1 file .p12.','err');return}
+  const root=window.PEUI&&window.PEUI.root;
+  if(!root){st('Chưa có nội dung plist/mobileconfig nào đang mở ở mục ② để ký.','err');return}
+  st('Đang ký mobileconfig…','warn');
+  $('#bSignMc').disabled=true;
+  setTimeout(async()=>{
+    try{
+      const xmlBytes=new TextEncoder().encode(window.PL.xmlWrite(root));
+      const{cms}=await C.signMobileconfigCMS(xmlBytes,signIdentity);
+      const nameEl=document.getElementById('outName');
+      const base=(nameEl&&nameEl.value.trim())||'profile';
+      downloadBytes(cms,safeName(base)+'-signed.mobileconfig','application/x-apple-aspen-config');
+      st('Đã ký và tải file .mobileconfig đã ký.','ok');
+    }catch(e){st('Không ký được: '+e.message,'err')}
+    finally{$('#bSignMc').disabled=false}
+  },10);
+});
+
+$('#bVerifyMc').addEventListener('click',async()=>{
+  const f=$('#verifyMcFile').files&&$('#verifyMcFile').files[0];
+  if(!f){st('Chọn 1 file .mobileconfig trước.','err');return}
+  $('#verifyMcResult').textContent='Đang kiểm tra…';
+  try{
+    const bytes=new Uint8Array(await f.arrayBuffer());
+    const check=await C.verifyMobileconfigCMS(bytes);
+    const cert=check.certificate;
+    $('#verifyMcResult').innerHTML=
+      (check.valid?'<b style="color:var(--ok,#2e9)">Chữ ký CMS hợp lệ.</b>':'<b style="color:var(--err,#e55)">Chữ ký CMS KHÔNG hợp lệ.</b>')+' '+esc(check.message)+
+      '<br>Ký bởi: '+esc(nameStr(cert.subjectFields))+' · hiệu lực '+fmtDate(cert.validFrom)+' → '+fmtDate(cert.validTo)+
+      (cert.isSelfSigned?' · tự ký':'');
+  }catch(e){
+    $('#verifyMcResult').textContent='File này không phải mobileconfig đã ký CMS hợp lệ ('+e.message+'). Nếu đây là plist/mobileconfig thường (chưa ký) thì điều này là bình thường.';
+  }
+});
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function safeName(s){return String(s||'cert').normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/[^a-zA-Z0-9._-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60)||'cert'}
+})();
+</script>
+</body></html>
