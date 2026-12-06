@@ -1,0 +1,56 @@
+name: Build iOS (Capacitor) - kiểm tra build trên macOS runner
+
+# Lưu ý quan trọng: workflow này build KHÔNG KÝ (unsigned) để kiểm tra dự án biên dịch được trên
+# Xcode thật (macOS runner của GitHub có sẵn Xcode, bạn không cần mua Mac). Kết quả là 1 file .app
+# chưa ký, CHỈ cài được lên Simulator, KHÔNG cài được lên iPhone thật.
+#
+# Để ra .ipa cài được lên iPhone thật, bạn cần có tài khoản Apple Developer, rồi thêm các secret:
+#   BUILD_CERTIFICATE_BASE64, P12_PASSWORD, BUILD_PROVISION_PROFILE_BASE64, KEYCHAIN_PASSWORD
+# (certificate .p12 xuất từ Keychain Access trên Mac, provisioning profile tải từ developer.apple.com)
+# rồi mở rộng bước "Build" bên dưới thành xcodebuild archive + exportArchive có ký. Phần này cần
+# đúng thông tin tài khoản Apple Developer thật của bạn nên tôi để sẵn khung, báo tôi khi có tài
+# khoản để tôi viết tiếp đoạn ký đầy đủ.
+
+on:
+  workflow_dispatch: {}
+
+jobs:
+  build:
+    runs-on: macos-14
+    defaults:
+      run:
+        working-directory: capacitor
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Cài dependencies + khung iOS
+        run: |
+          npm install
+          npx cap add ios || true
+          npx cap sync ios
+
+      - name: Cài CocoaPods
+        working-directory: capacitor/ios/App
+        run: pod install
+
+      - name: Build (chưa ký) cho Simulator - chỉ để kiểm tra biên dịch được
+        working-directory: capacitor/ios/App
+        run: |
+          xcodebuild -workspace App.xcworkspace -scheme App \
+            -configuration Debug -sdk iphonesimulator \
+            CODE_SIGNING_ALLOWED=NO build
+
+      - name: Nén kết quả build để tải xuống xem
+        working-directory: capacitor/ios/App
+        run: |
+          cd ~/Library/Developer/Xcode/DerivedData/*/Build/Products/Debug-iphonesimulator
+          zip -r App.app.zip App.app
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PlistEditor-iOS-unsigned-simulator-build
+          path: /Users/runner/Library/Developer/Xcode/DerivedData/*/Build/Products/Debug-iphonesimulator/App.app.zip
