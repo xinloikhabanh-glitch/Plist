@@ -1,0 +1,88 @@
+name: Build iOS .ipa (đã ký, cài được lên iPhone thật)
+
+# Workflow này ký thật bằng chứng chỉ Apple Developer của BẠN, nên cần bạn tự thêm 5 "secret" vào
+# repo trước (xem hướng dẫn chi tiết trong capacitor/IOS-SIGNING.md). Nếu thiếu secret nào, job sẽ
+# báo lỗi rõ ràng ở đúng bước cần secret đó chứ không build ra file sai/giả.
+#
+# Bắt buộc phải có tài khoản Apple Developer (có phí $99/năm) để tạo được chứng chỉ + provisioning
+# profile — đây là yêu cầu của Apple, không có cách nào khác.
+
+on:
+  workflow_dispatch: {}
+
+jobs:
+  build:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: capacitor
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Cài dependencies + khung iOS
+        run: |
+          npm install
+          npx cap add ios || true
+          npx cap sync ios
+
+      - name: Cài CocoaPods
+        working-directory: capacitor/ios/App
+        run: pod install
+
+      - name: Giải mã chứng chỉ .p12 và provisioning profile từ secrets
+        env:
+          BUILD_CERTIFICATE_BASE64: ${{ secrets.BUILD_CERTIFICATE_BASE64 }}
+          P12_PASSWORD: ${{ secrets.P12_PASSWORD }}
+          BUILD_PROVISION_PROFILE_BASE64: ${{ secrets.BUILD_PROVISION_PROFILE_BASE64 }}
+          KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
+        run: |
+          set -e
+          if [ -z "$BUILD_CERTIFICATE_BASE64" ] || [ -z "$P12_PASSWORD" ] || [ -z "$BUILD_PROVISION_PROFILE_BASE64" ] || [ -z "$KEYCHAIN_PASSWORD" ]; then
+            echo "::error::Thiếu 1 trong các secret bắt buộc: BUILD_CERTIFICATE_BASE64 / P12_PASSWORD / BUILD_PROVISION_PROFILE_BASE64 / KEYCHAIN_PASSWORD. Xem capacitor/IOS-SIGNING.md để biết cách tạo."
+            exit 1
+          fi
+
+          CERT_PATH=$RUNNER_TEMP/build_certificate.p12
+          PP_PATH=$RUNNER_TEMP/build_pp.mobileprovision
+          KEYCHAIN_PATH=$RUNNER_TEMP/app-signing.keychain-db
+
+          echo -n "$BUILD_CERTIFICATE_BASE64" | base64 --decode -o $CERT_PATH
+          echo -n "$BUILD_PROVISION_PROFILE_BASE64" | base64 --decode -o $PP_PATH
+
+          security create-keychain -p "$KEYCHAIN_PASSWORD" $KEYCHAIN_PATH
+          security set-keychain-settings -lut 21600 $KEYCHAIN_PATH
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" $KEYCHAIN_PATH
+          security import $CERT_PATH -P "$P12_PASSWORD" -A -t cert -f pkcs12 -k $KEYCHAIN_PATH
+          security list-keychain -d user -s $KEYCHAIN_PATH
+          security set-key-partition-list -S apple-tool:,apple: -k "$KEYCHAIN_PASSWORD" $KEYCHAIN_PATH
+
+          mkdir -p ~/Library/MobileDevice/"Provisioning Profiles"
+          cp $PP_PATH ~/Library/MobileDevice/"Provisioning Profiles"
+
+      - name: Archive (xcodebuild archive, ký bằng chứng chỉ vừa cài)
+        working-directory: capacitor/ios/App
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          xcodebuild -workspace App.xcworkspace -scheme App \
+            -configuration Release -archivePath $RUNNER_TEMP/App.xcarchive \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
+            archive
+
+      - name: Xuất file .ipa (exportArchive)
+        working-directory: capacitor/ios/App
+        run: |
+          xcodebuild -exportArchive \
+            -archivePath $RUNNER_TEMP/App.xcarchive \
+            -exportOptionsPlist ../ios-export-options.plist \
+            -exportPath $RUNNER_TEMP/export
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PlistEditor-iOS-signed-ipa
+          path: ${{ runner.temp }}/export/*.ipa
